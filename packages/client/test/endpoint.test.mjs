@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { startTurn, translateTextStream } from '../src/index.js';
 const request = {
-  version: '0.1',
+  version: '0.2',
   requestId: 'custom-route',
   intent: 'Text',
   input: { mode: 'generate', text: 'Hello' },
@@ -17,7 +17,7 @@ test('custom same-origin routes allow application cookie auth without sending an
       sent = { url, init };
       return new Response(
         JSON.stringify({
-          version: '0.1',
+          version: '0.2',
           projectId: 'app',
           conversationId: 'chat',
           turnId: 'turn',

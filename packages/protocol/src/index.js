@@ -1,6 +1,4 @@
-import { validateLegacySurface } from './legacy-surfaces.js';
-export const PROTOCOL_VERSION = '0.1';
-export const EXTENSIBLE_PROTOCOL_VERSION = '0.2';
+export const PROTOCOL_VERSION = '0.2';
 export const UI_PROFILE = Object.freeze({ id: 'intlui.ui', version: '0.1' });
 const terminalStatuses = new Set(['complete', 'partial', 'cancelled', 'failed']);
 const idPattern = /^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,127}$/;
@@ -31,8 +29,7 @@ function integer(value, name, minimum = 0) {
   if (!Number.isSafeInteger(value) || value < minimum) fail(`Invalid ${name}`);
 }
 function version(value) {
-  if (![PROTOCOL_VERSION, EXTENSIBLE_PROTOCOL_VERSION].includes(value))
-    fail('Unsupported protocol version');
+  if (value !== PROTOCOL_VERSION) fail('Unsupported protocol version');
 }
 export function validateProfile(value) {
   keys(value, ['id', 'version'], 'profile');
@@ -74,7 +71,7 @@ function names(values, name, max = 64) {
   for (const value of values) id(value, name);
 }
 
-export function validateCapabilities(value, protocolVersion = EXTENSIBLE_PROTOCOL_VERSION) {
+export function validateCapabilities(value, protocolVersion = PROTOCOL_VERSION) {
   version(protocolVersion);
   keys(value, ['surface', 'formats', 'components', 'profile'], 'capabilities');
   if (value.profile !== undefined) validateProfile(value.profile);
@@ -82,7 +79,6 @@ export function validateCapabilities(value, protocolVersion = EXTENSIBLE_PROTOCO
   names(value.formats, 'formats', 1);
   if (value.formats.some((format) => format !== 'dil')) fail('Unsupported UI format');
   names(value.components, 'components', 128);
-  if (protocolVersion === '0.1') validateLegacySurface(value);
   if (!value.formats.length && value.components.length) fail('Components require a UI format');
   return value;
 }
@@ -208,7 +204,7 @@ export function createTurnState(scope, capabilities, protocolVersion = PROTOCOL_
   profileVersion(protocolVersion, capabilities.profile);
   return {
     ...scope,
-    ...(protocolVersion !== PROTOCOL_VERSION ? { protocolVersion } : {}),
+    protocolVersion,
     capabilities: structuredClone(capabilities),
     sequence: 0,
     turnRevision: 0,
@@ -227,8 +223,7 @@ export function createTurnState(scope, capabilities, protocolVersion = PROTOCOL_
 // next event. Enforce turn identity, ordering and revisions before changing state.
 export function reduceEvent(state, event) {
   validateEvent(event);
-  if (event.version !== (state.protocolVersion ?? PROTOCOL_VERSION))
-    fail('Event protocol version mismatch');
+  if (event.version !== state.protocolVersion) fail('Event protocol version mismatch');
   for (const field of ['projectId', 'conversationId', 'turnId'])
     if (event[field] !== state[field]) fail(`Event ${field} mismatch`);
   if (state.terminal) fail('Turn already ended');

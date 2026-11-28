@@ -1,6 +1,5 @@
-export const PROTOCOL_VERSION: '0.1';
-export const EXTENSIBLE_PROTOCOL_VERSION: '0.2';
-export type ProtocolVersion = '0.1' | '0.2';
+export const PROTOCOL_VERSION: '0.2';
+export type ProtocolVersion = '0.2';
 export interface LanguageProfile {
   readonly id: string;
   readonly version: string;
@@ -73,7 +72,7 @@ export type TurnEvent = EventEnvelope &
     | { type: 'turn.end'; status: Exclude<TerminalStatus, 'complete'>; reason: string }
   );
 export interface TurnState extends TurnScope {
-  protocolVersion?: ProtocolVersion;
+  protocolVersion: ProtocolVersion;
   capabilities: Capabilities;
   sequence: number;
   turnRevision: number;

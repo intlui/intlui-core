@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.3.0-beta.1 - Unreleased
+
+- Support wire protocol 0.2 only. Requests and events using 0.1 are rejected.
+- Default all protocol helpers and chat entry points to 0.2; remove legacy surface
+  rules and the redundant EXTENSIBLE_PROTOCOL_VERSION export.
+- Always include protocolVersion in reducer state. UI profile version stays 0.1.
+- Update examples, declarations and migration instructions together.
+- Replace the chat browser test's raw CDP pipe with the existing Puppeteer driver;
+  capture launch stderr and failures, and require driver installation in the runner.
+- Include formatting and lint checks in the full release verification runner.
+- This candidate is not published. Historical release entries below are unchanged.
+
 ## 0.2.0-beta.1 - 2026-10-31
 
 - Add explicit wire protocol 0.2 with application-owned surface identifiers.

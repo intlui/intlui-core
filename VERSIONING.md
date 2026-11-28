@@ -1,10 +1,10 @@
 # Versioning
 
-Project packages use Semantic Versioning. The published beta is **0.2.0-beta.1**. Wire protocols **0.1** and **0.2**
-are supported; the built-in UI profile remains **0.1**. Third-party dependencies
+Project packages use Semantic Versioning. The published beta is **0.2.0-beta.1**; this checkout prepares
+**0.3.0-beta.1**, not yet published. This candidate supports only wire protocol **0.2**; the built-in UI profile remains **0.1**. Third-party dependencies
 retain their own versions. Test cases may intentionally use unsupported versions.
 
-Protocol 0.1 includes both implicit UI and explicit language profiles. Omitting
+Protocol 0.2 includes both implicit UI and explicit language profiles. Omitting
 `capabilities.profile` selects the built-in UI profile; an explicit selection must
 match the profile on created blocks. Profile IDs, profile versions, package
 versions and protocol versions are distinct concepts, even with the same initial
@@ -37,8 +37,8 @@ Development uses `main` with short-lived branches and checked pull requests.
 There is no permanent development or release branch. Releases are explicit;
 merging a change does not publish it. All four packages share one version.
 Beta releases use matching `vX.Y.Z-beta.N` Git tags and the npm `beta` dist-tag
-for published packages. Version 0.2 adds extensible surface semantics;
-0.1 retains its original semantics. Profile versions change independently. Promote to an ordinary release only by a separate
+for published packages. Package 0.3 removes support for wire protocol 0.1; wire protocol 0.2 keeps its
+existing extensible surface semantics. Older package releases remain unchanged. Profile versions change independently. Promote to an ordinary release only by a separate
 release decision; never overwrite a published beta version.
 
 Pushing source updates to the public GitHub repository does not publish packages

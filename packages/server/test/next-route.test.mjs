@@ -7,7 +7,7 @@ test('Next example accepts only its configured public origin and still requires 
   const origin = 'https://chat.example';
   const handler = createExampleChat({ INTLUI_DEMO: '1', CHAT_ORIGIN: origin });
   const request = {
-    version: '0.1',
+    version: '0.2',
     requestId: 'public-origin',
     intent: 'Checklist',
     input: { mode: 'generate', text: 'Plan' },
@@ -46,7 +46,7 @@ test('Next example route runs standalone with explicit demo configuration', asyn
       endpoint: 'http://localhost/api/chat',
       token: 'next-demo-session',
       request: {
-        version: '0.1',
+        version: '0.2',
         requestId: 'next-route-test',
         intent: 'Checklist',
         input: { mode: 'generate', text: 'Plan' },

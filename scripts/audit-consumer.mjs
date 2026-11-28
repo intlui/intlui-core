@@ -187,7 +187,7 @@ const compiled=compileDil('<textarea/><svg><circle cx=2 cy=2 r=1/></svg><timer/>
 assert(compiled.requiredComponents.every(name=>createRendererCapabilities().components.includes(name)));
 assert.match(renderToStaticMarkup(React.createElement(Tree,{node:{type:'textarea',props:{value:'Standalone',onChange:{$callback:1}},children:[]},dispatch(){}})),/Standalone/);
 const handler=createExampleChat({INTLUI_DEMO:'1'});
-const state=await startTurn({endpoint:'http://localhost/api/chat',token:'independent-session',request:{version:'0.1',requestId:'independent',intent:'Checklist',input:{mode:'generate',text:'Hello'},capabilities:{surface:'react',formats:['dil'],components:['text','checkbox']}},fetchImpl:(url,init)=>handler(new Request(url,init))});
+const state=await startTurn({endpoint:'http://localhost/api/chat',token:'independent-session',request:{version:'0.2',requestId:'independent',intent:'Checklist',input:{mode:'generate',text:'Hello'},capabilities:{surface:'react',formats:['dil'],components:['text','checkbox']}},fetchImpl:(url,init)=>handler(new Request(url,init))});
 assert.equal(state.status,'complete');assert.equal(state.blocks.length,1);console.log('Independent public chat passed');
 `,
   );

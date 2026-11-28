@@ -1,11 +1,11 @@
 # IntlUI
 
-Published npm beta release: 0.2.0-beta.1. [Validation and remaining work](STATUS.md) ·
+Unpublished candidate: 0.3.0-beta.1. Latest published beta: 0.2.0-beta.1. [Validation and remaining work](STATUS.md) ·
 [Language profile architecture](ARCHITECTURE.md).
 
 React chat with text responses and interactive DIL interfaces, running on your
 server with your OpenAI key. No IntlUI account or hosted service is required.
-Protocol 0.1 supports implicit UI or explicitly selected language profiles.
+Protocol 0.2 supports implicit UI or explicitly selected language profiles.
 
 | Package            | Purpose                                                 |
 | ------------------ | ------------------------------------------------------- |
@@ -48,7 +48,9 @@ For the backend:
 npm install @intlui/server@beta
 ```
 
-All four published packages are released as `0.2.0-beta.1`.
+The commands above install the existing published beta, not this candidate.
+This checkout prepares all four packages as `0.3.0-beta.1`, with wire protocol 0.2 only.
+Use local archives to test this candidate before publication.
 For application-owned surfaces and components,
 see [extension registration and migration](EXTENSIONS.md). Use explicit versions for
 reproducible installs. To build local archives instead:

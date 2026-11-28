@@ -43,6 +43,15 @@ Add regression tests for changed behavior and boundary cases. Explain what chang
 why, how it was tested, and any unverified behavior. See TESTING.md for the limits
 of these checks; a successful build does not prove browser behavior.
 
+Browser scripts use optional puppeteer-core tooling. The full verify:release
+runner installs it into a temporary directory and passes INTLUI_BROWSER_DRIVER.
+For standalone browser scripts, install puppeteer-core in an external tooling
+directory and set INTLUI_BROWSER_DRIVER to its resolved module file URL. CHROME_PATH
+can select the Chrome executable. These tools are not library dependencies.
+The chat browser test accepts INTLUI_CHROME_NO_SANDBOX=1 only as an explicit
+opt-in for an isolated environment where Chrome's sandbox cannot start. It is
+off by default; CI retains Chrome's sandbox.
+
 ## Updating the public repository
 
 - Review LICENSE, NOTICE, README, VERSIONING, TESTING and STATUS.

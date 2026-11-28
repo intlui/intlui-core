@@ -29,7 +29,7 @@ test('server accepts informational extension diagnostics and gates advanced UI b
     startTurn({
       endpoint: 'http://localhost/chat',
       request: {
-        version: '0.1',
+        version: '0.2',
         requestId: crypto.randomUUID(),
         intent: 'Interactive facts',
         input: { mode: 'generate', text: 'hello' },

@@ -116,7 +116,7 @@ must be ordered by the host adapter. This is not provider-specific diarization,
 audio playback alignment or a reconnect/resume protocol.
 
 Public npm package for browser/Node 22 applications, supporting IntlUI protocols
-0.1 and 0.2 with no React dependency and no model provider keys.
+0.2 with no React dependency and no model provider keys.
 Install the beta with `npm install @intlui/client@beta`. See the repository
 [extension guide](../../EXTENSIONS.md) for explicit protocol 0.2 selection.
 
@@ -130,7 +130,7 @@ const state = await startTurn({
   projectId: session.projectId,
   signal: abort.signal,
   request: {
-    version: '0.1',
+    version: '0.2',
     requestId: crypto.randomUUID(),
     intent: 'Preserve all facts',
     input: { mode: 'generate', text: 'Explain the available plans' },
@@ -211,7 +211,7 @@ const result = await translateTextStream({
   projectId,
   signal: abortController.signal,
   request: {
-    version: '0.1',
+    version: '0.2',
     requestId: crypto.randomUUID(),
     intent: 'Present facts',
     input: { mode: 'translate-stream', text: '' },

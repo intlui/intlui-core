@@ -2,11 +2,43 @@
 
 The core implements standalone React chat, a server module, the UI profile and
 shared primitives used by a separate SSR runtime. Custom server and React profile
-adapters are supported. Version 0.2.0-beta.1 is published on npm's beta channel;
-it is not a stable release.
+adapters are supported. This checkout prepares unpublished candidate 0.3.0-beta.1 with wire protocol 0.2 only.
+The last published npm beta remains 0.2.0-beta.1; neither is a stable release.
 See [test scope and limitations](TESTING.md) and [versioning](VERSIONING.md).
 
-## Released extensibility
+## Current candidate and release gate
+
+The 0.3 candidate removes wire 0.1 and its surface registry, unifies defaults on
+0.2, and keeps the independent UI profile at version 0.1. See EXTENSIONS.md.
+Old package releases are unchanged. Package, protocol and profile versions must
+not be conflated.
+
+A subsequent 0.2 release-integration run reported by the user failed at
+browser-chat with a CDP Target.createTarget timeout, before chat assertions.
+All other reported stages passed, but that run was not a successful release check.
+Earlier passing runs below describe earlier executions only.
+
+The candidate replaces the chat test's raw CDP pipe with Puppeteer and captures
+browser launch stderr, page errors and failure diagnostics. This addresses the
+fragile harness; the exact Linux timeout cause is not established by the supplied
+log. A passing full release run is still required before a release claim.
+
+## Candidate verification (2026-11-28)
+
+- 121 core tests passed, plus formatting, lint, source checks, library build and
+  four Vite example builds.
+- The independent archive consumer passed with locally preseeded dependencies.
+- An external chat integration installed all four candidate archives in a temporary
+  copy and passed 17 tests, builds, strict TypeScript, packaging and Chrome widget,
+  React, interaction approval, cleanup and mobile checks. Its source checkout was
+  not modified. Core TypeScript fixtures also passed against those archives.
+- The revised core chat browser scenario passed in Windows Chrome after explicitly
+  enabling the test-only INTLUI_CHROME_NO_SANDBOX option. Default sandbox startup
+  failed in this constrained environment. This does not prove Linux CI startup.
+- The full release workflow, including a fresh Next consumer and Linux browser
+  execution, has not been rerun for this candidate. No publication was performed.
+
+## Historical released extensibility
 
 The published package version is 0.2.0-beta.1. Explicit protocol 0.2 accepts
 application-owned surfaces; protocol 0.1 remains available for published peers.

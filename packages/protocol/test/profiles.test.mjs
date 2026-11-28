@@ -14,7 +14,7 @@ const profile = { id: 'example.counter', version: '0.1' };
 const capabilities = { surface: 'react', formats: ['dil'], components: ['button'], profile };
 const scope = { projectId: 'p', conversationId: 'c', turnId: 't' };
 const request = {
-  version: '0.1',
+  version: '0.2',
   requestId: 'r',
   intent: 'Facts',
   input: { mode: 'generate', text: 'hello' },
@@ -30,7 +30,7 @@ const block = {
   profile,
 };
 const event = (sequence, type, extra = {}) => ({
-  version: '0.1',
+  version: '0.2',
   ...scope,
   sequence,
   turnRevision: 0,
@@ -66,7 +66,7 @@ test('replication rejects profile/version substitution and preserves profile on 
       /Unsupported/,
     );
   assert.throws(
-    () => reduceEvent(state, { ...event(1, 'text.delta', { text: 'bad' }), version: '0.2' }),
+    () => reduceEvent(state, { ...event(1, 'text.delta', { text: 'bad' }), version: '0.1' }),
     /version/,
   );
   assert.throws(
@@ -90,16 +90,16 @@ test('replication rejects profile/version substitution and preserves profile on 
   );
 });
 
-test('implicit and explicit UI use protocol 0.1 with matching capabilities', () => {
-  const { profile: _ignored, ...legacyCaps } = capabilities;
-  const { profile: _ignoredBlock, ...legacyBlock } = block;
-  assert(supportsBlock(legacyCaps, legacyBlock));
-  assert(!supportsBlock(legacyCaps, { ...block, profile: UI_PROFILE }));
-  assert(!supportsBlock({ ...capabilities, profile: UI_PROFILE }, legacyBlock));
-  validateRequest({ ...request, version: '0.1', capabilities: legacyCaps });
-  const state = createTurnState(scope, legacyCaps);
+test('implicit and explicit UI use protocol 0.2 with matching capabilities', () => {
+  const { profile: _ignored, ...implicitCaps } = capabilities;
+  const { profile: _ignoredBlock, ...implicitBlock } = block;
+  assert(supportsBlock(implicitCaps, implicitBlock));
+  assert(!supportsBlock(implicitCaps, { ...block, profile: UI_PROFILE }));
+  assert(!supportsBlock({ ...capabilities, profile: UI_PROFILE }, implicitBlock));
+  validateRequest({ ...request, version: '0.2', capabilities: implicitCaps });
+  const state = createTurnState(scope, implicitCaps);
   assert.equal(
-    reduceEvent(state, { ...event(1, 'text.delta', { text: 'legacy' }), version: '0.1' }).text,
-    'legacy',
+    reduceEvent(state, { ...event(1, 'text.delta', { text: 'implicit' }), version: '0.2' }).text,
+    'implicit',
   );
 });

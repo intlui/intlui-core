@@ -1,6 +1,7 @@
 # Application-owned extensions
 
-Available in npm 0.2.0-beta.1, not in 0.1.0-beta.1.
+Application-owned extensions were introduced in npm 0.2.0-beta.1.
+This unpublished 0.3.0-beta.1 candidate supports only wire protocol 0.2.
 
 A surface identifies the host, for example `example.dashboard` or `example.native`.
 In wire protocol 0.2 it is a bounded identifier, not a core registry entry and not
@@ -70,23 +71,19 @@ do not add names to the default server UI profile. For new component names or a
 different grammar, register a custom profile on both sides. The built-in catalog
 stays explicit so applications never advertise implementations they do not have.
 
-## Migration
+## Migration to the 0.3 candidate
 
-- Upgrade all four packages together to 0.2.0-beta.1.
-- Existing clients may continue using wire protocol 0.1. `PROTOCOL_VERSION` and
-  the chat hook's default remain 0.1 to avoid silently switching existing peers.
-- For new surfaces, set request `version: '0.2'`, or hook `protocolVersion: '0.2'`.
-  `EXTENSIBLE_PROTOCOL_VERSION` exports this value. Upgrade the server first:
-  0.1.0-beta.1 peers reject 0.2 explicitly; there is no automatic downgrade.
-- `validateCapabilities(value)` validates 0.2. Pass `'0.1'` as its second argument
-  when checking legacy inputs outside `validateRequest`.
-- Pass the request version to `createTurnState`. Events must keep that version
-  throughout the turn; the reducer rejects version substitution.
-- Keep profile versions independent of package and wire versions. A new surface
-  does not require a new grammar version. Breaking grammar changes do.
+- Upgrade all four packages together to 0.3.0-beta.1 after publication, or install
+  their local archives together for evaluation. Existing npm releases stay unchanged.
+- Requests and events must use version '0.2'. Version '0.1' is explicitly rejected.
+- The chat hook, controller, capability validator and state factory now default to
+  protocol 0.2. Remove explicit 0.1 options from existing applications.
+- Replace EXTENSIBLE_PROTOCOL_VERSION imports with PROTOCOL_VERSION.
+- Turn states always carry protocolVersion. Recreate state through createTurnState;
+  old serialized reducer snapshots are not an accepted migration format.
+- Keep profile versions independent: the built-in UI profile remains intlui.ui/0.1.
+- Surfaces are bounded application identifiers. Text-only hosts declare empty
+  formats and components; no surface name forces text-only behavior.
+- Upgrade both ends together. There is no protocol negotiation or automatic downgrade.
 
-Historical vendor names exist only in the frozen 0.1 compatibility rules/tests.
-They are not registered integrations or implied support in protocol 0.2.
-
-Run `npm run dev:profiles` for the synthetic local demo, or `npm run build:profiles`
-to build it. No live provider calls are needed.
+Run npm run dev:profiles for the synthetic local demo. No provider calls are needed.

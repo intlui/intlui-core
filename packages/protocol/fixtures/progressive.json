@@ -1,7 +1,7 @@
 {
   "synthetic": true,
   "request": {
-    "version": "0.1",
+    "version": "0.2",
     "requestId": "request-demo",
     "intent": "Show a checklist",
     "input": { "mode": "translate", "text": "Verify data. Verify controls." },
@@ -14,7 +14,7 @@
   },
   "events": [
     {
-      "version": "0.1",
+      "version": "0.2",
       "projectId": "project-demo",
       "conversationId": "conversation-demo",
       "turnId": "turn-demo",
@@ -24,7 +24,7 @@
       "text": "Verify data. "
     },
     {
-      "version": "0.1",
+      "version": "0.2",
       "projectId": "project-demo",
       "conversationId": "conversation-demo",
       "turnId": "turn-demo",
@@ -41,7 +41,7 @@
       }
     },
     {
-      "version": "0.1",
+      "version": "0.2",
       "projectId": "project-demo",
       "conversationId": "conversation-demo",
       "turnId": "turn-demo",
@@ -51,7 +51,7 @@
       "text": "Verify controls."
     },
     {
-      "version": "0.1",
+      "version": "0.2",
       "projectId": "project-demo",
       "conversationId": "conversation-demo",
       "turnId": "turn-demo",
@@ -63,7 +63,7 @@
       "appData": { "label": "Verify data and controls" }
     },
     {
-      "version": "0.1",
+      "version": "0.2",
       "projectId": "project-demo",
       "conversationId": "conversation-demo",
       "turnId": "turn-demo",

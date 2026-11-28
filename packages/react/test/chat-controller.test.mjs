@@ -7,7 +7,7 @@ const events = (id) =>
     { type: 'text.delta', text: 'Answer' },
     { type: 'turn.end', status: 'complete' },
   ].map((event, index) => ({
-    version: '0.1',
+    version: '0.2',
     projectId: 'test',
     conversationId: 'chat',
     turnId: id,
@@ -22,7 +22,7 @@ const response = (id) =>
       .join('\n'),
   );
 
-test('explicit profile capabilities select protocol 0.1 and profile conflicts require reset', async () => {
+test('explicit profile capabilities select protocol 0.2 and profile conflicts require reset', async () => {
   let sent;
   const profile = { id: 'example.counter', version: '0.1' };
   const controller = createChatController({
@@ -34,7 +34,7 @@ test('explicit profile capabilities select protocol 0.1 and profile conflicts re
     },
   });
   await assert.rejects(controller.send('Question'));
-  assert.equal(sent.version, '0.1');
+  assert.equal(sent.version, '0.2');
   assert.deepEqual(sent.capabilities.profile, profile);
   assert.equal(controller.getSnapshot().contextLost, true);
   controller.reset();
@@ -117,11 +117,10 @@ test('a second send while receiving cannot start another provider request', asyn
   assert.equal(calls, 1);
 });
 
-test('chat explicitly selects 0.2 for external surfaces and refuses mismatched responses', async () => {
+test('chat defaults to 0.2 for external surfaces and refuses mismatched responses', async () => {
   const caps = { surface: 'example.native', formats: [], components: [] };
   let request;
   const controller = createChatController({
-    protocolVersion: '0.2',
     capabilities: caps,
     endpoint: '/chat',
     fetchImpl: async (_, init) => {
@@ -140,7 +139,12 @@ test('chat explicitly selects 0.2 for external surfaces and refuses mismatched r
     protocolVersion: '0.2',
     capabilities: caps,
     endpoint: '/chat',
-    fetchImpl: async () => response('wrong'),
+    fetchImpl: async () =>
+      new Response(
+        events('wrong')
+          .map((event) => JSON.stringify({ ...event, version: '0.1' }))
+          .join('\n'),
+      ),
   });
-  await assert.rejects(wrong.send('Hello'), /version mismatch/);
+  await assert.rejects(wrong.send('Hello'), /protocol version/);
 });

@@ -18,7 +18,7 @@ const adapter = {
   },
 };
 const input = (extra = {}) => ({
-  version: '0.1',
+  version: '0.2',
   requestId: crypto.randomUUID(),
   intent: 'Counter',
   input: { mode: 'generate', text: 'Facts' },

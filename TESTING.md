@@ -30,7 +30,7 @@ individual logs. Failed independent checks do not prevent later checks; missing
 prerequisites stop their dependent checks. A nonzero exit means the run did not
 fully pass. The production-server test explicitly uses synthetic responses.
 
-The current package suite contains 120 tests: protocol 20, client 30,
+The current package suite contains 121 tests: protocol 20, client 31,
 React 47 and server 23. Counts are a snapshot, not a completeness target.
 
 `npm test` runs all four package suites; React builds first. `npm run test:coverage`
@@ -128,3 +128,35 @@ The release-checks.yml workflow runs these checks for relevant changes and can b
 dispatched manually. It uploads diagnostic artifacts and does not publish or
 call model providers. Local Windows agent attempts hit Chrome startup restrictions
 and an npm reinstall failure; they are not counted as passing local runs.
+
+## Protocol 0.2-only candidate and browser harness
+
+The 0.3.0-beta.1 candidate rejects wire 0.1 at capability, request, event and
+state boundaries. Client tests reject old requests before network access;
+controller tests verify the default with an application-owned surface. UI profile
+version 0.1 remains supported independently. TypeScript fixtures reject wire 0.1.
+
+A later user-reported release run failed at the raw chat harness's
+Target.createTarget command. Other stages passed; this was still a failed run.
+The chat harness now uses the same optional Puppeteer driver as other browser
+scenarios. The release runner passes it explicitly and skips dependent browser
+checks if installation fails, while the overall verification remains failed.
+The full runner also checks formatting and lint.
+
+Local candidate browser attempts reached Chrome startup, but Windows Chrome
+terminated after GPU subprocess failures before assertions. These attempts do
+not verify the fix on GitHub's Linux runner. Browser stderr is now retained in
+the release stage log, and failure.json records the error and page errors.
+
+The revised chat scenario subsequently passed in Windows Chrome 135 with
+INTLUI_CHROME_NO_SANDBOX=1 explicitly set for the isolated local test. The option
+is off by default and is not set in CI. Chat hydration, streaming, checkbox state,
+conversation history and reset passed. It does not establish that the earlier
+Linux CI timeout is fixed; rerun the full workflow there.
+
+Candidate validation also passed 121 package tests, all four Vite example builds,
+the external archive audit, and strict core TypeScript fixtures. A temporary copy
+of an external chat integration consumed all four candidate archives and passed
+17 integration tests, build/type/pack checks and its six Chrome scenarios. Third-party
+dependencies and npm metadata came from local installations/cache, not a fresh
+registry download. No live model calls were made.

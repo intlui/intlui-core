@@ -13,7 +13,7 @@ import { startTurn } from '@intlui/client';
 
 const capabilities = { surface: 'react', formats: ['dil'], components: ['text', 'checkbox'] };
 const request = (extra = {}) => ({
-  version: '0.1',
+  version: '0.2',
   requestId: crypto.randomUUID(),
   intent: 'Checklist',
   input: { mode: 'generate', text: 'Plan' },

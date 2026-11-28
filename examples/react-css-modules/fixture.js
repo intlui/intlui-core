@@ -22,7 +22,7 @@ export function createFixture(turnId) {
   });
   const apply = (payload) =>
     (state = reduceEvent(state, {
-      version: '0.1',
+      version: '0.2',
       ...scope,
       turnRevision: 0,
       sequence: ++sequence,
