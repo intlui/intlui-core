@@ -22,7 +22,7 @@ Stored turns include their profile. Cross-profile history is rejected with
 `conversation_profile_mismatch`; start a new conversation to change profiles.
 Stores must preserve this field. Legacy records without it mean UI version 0.1.
 
-Protocol 0.1 requests can use implicit UI or select exactly one
+Protocol 0.2 requests can use implicit UI or select exactly one
 profile in capabilities and receive profile-tagged blocks. No discovery endpoint
 or automatic fallback is provided. Source generation instructions remain separate
 from the selected adapter's translation instructions.

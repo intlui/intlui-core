@@ -5,7 +5,7 @@ import { createTurnState, reduceEvent } from '../src/index.js';
 const scope = { projectId: 'test', conversationId: 'conversation', turnId: 'turn' };
 const capabilities = { surface: 'react', formats: ['dil'], components: ['text'] };
 const event = (state, type, payload) => ({
-  version: '0.1',
+  version: '0.2',
   ...scope,
   sequence: state.sequence + 1,
   turnRevision: state.turnRevision,

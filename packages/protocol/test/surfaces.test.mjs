@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  PROTOCOL_VERSION,
+  UI_PROFILE,
   validateCapabilities,
   validateRequest,
   createTurnState,
@@ -38,16 +40,14 @@ test('0.2 surfaces are bounded identifiers; rendering is determined by capabilit
   );
 });
 
-test('0.1 retains its published surface restrictions; migration is explicit', () => {
-  assert.throws(() => validateRequest({ ...request, version: '0.1' }), /surface/);
-  assert.throws(() => createTurnState(scope, caps), /surface/);
-  for (const surface of ['react', 'widget'])
-    validateRequest({ ...request, version: '0.1', capabilities: { ...caps, surface } });
-  assert.throws(
-    () =>
-      validateRequest({ ...request, version: '0.1', capabilities: { ...caps, surface: 'text' } }),
-    /text-only/,
-  );
+test('all public protocol entry points reject 0.1 and default consistently to 0.2', () => {
+  assert.equal(PROTOCOL_VERSION, '0.2');
+  validateCapabilities(caps);
+  assert.equal(createTurnState(scope, caps).protocolVersion, '0.2');
+  assert.throws(() => validateCapabilities(caps, '0.1'), /protocol version/);
+  assert.throws(() => validateRequest({ ...request, version: '0.1' }), /protocol version/);
+  assert.throws(() => createTurnState(scope, caps, '0.1'), /protocol version/);
+  assert.equal(UI_PROFILE.version, '0.1', 'Profile versions are independent of the wire protocol');
 });
 
 test('0.2 replication retains the requested version and rejects cross-version events and undeclared components', () => {
@@ -68,7 +68,7 @@ test('0.2 replication retains the requested version and rejects cross-version ev
       profile: caps.profile,
     },
   };
-  assert.throws(() => reduceEvent(state, { ...event, version: '0.1' }), /version mismatch/);
+  assert.throws(() => reduceEvent(state, { ...event, version: '0.1' }), /protocol version/);
   assert.throws(
     () =>
       reduceEvent(state, {
@@ -76,6 +76,10 @@ test('0.2 replication retains the requested version and rejects cross-version ev
         block: { ...event.block, requiredComponents: ['unregistered'] },
       }),
     /Unsupported/,
+  );
+  assert.throws(
+    () => reduceEvent({ ...state, protocolVersion: undefined }, event),
+    /version mismatch/,
   );
   const next = reduceEvent(state, event);
   assert.equal(next.protocolVersion, '0.2');

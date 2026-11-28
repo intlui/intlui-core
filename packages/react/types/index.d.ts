@@ -47,7 +47,7 @@ export interface RendererProfiles {
 export function createRendererProfiles(entries?: RendererProfile<any>[]): RendererProfiles;
 
 export interface IntluiChatOptions {
-  /** Select 0.2 for extensible surfaces; defaults to 0.1 for existing peers. */
+  /** Wire protocol version. Only 0.2 is supported and is the default. */
   protocolVersion?: ProtocolVersion;
   endpoint?: string;
   apiBaseUrl?: string;

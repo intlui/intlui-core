@@ -6,7 +6,7 @@ const fixture = JSON.parse(
   await readFile(new URL('../../protocol/fixtures/progressive.json', import.meta.url), 'utf8'),
 );
 const request = {
-  version: '0.1',
+  version: '0.2',
   requestId: 'external-request',
   input: { mode: 'translate', text: 'Facts' },
   intent: 'Checklist',
@@ -18,7 +18,7 @@ const response = (events = fixture.events) =>
 test('profile requests reject unknown wire versions before delivering state', async () => {
   const explicit = {
     ...request,
-    version: '0.1',
+    version: '0.2',
     capabilities: { ...request.capabilities, profile: { id: 'example.counter', version: '0.1' } },
   };
   let delivered = 0;
@@ -30,7 +30,7 @@ test('profile requests reject unknown wire versions before delivering state', as
         delivered++;
       },
       fetchImpl: async () =>
-        response(fixture.events.map((event) => ({ ...event, version: '0.2' }))),
+        response(fixture.events.map((event) => ({ ...event, version: '0.1' }))),
     }),
     /version/i,
   );
@@ -132,4 +132,20 @@ test('input helper rejects invalid frames before fetch and validates acknowledge
     appendInput({ ...options, fetchImpl: async () => new Response('', { status: 429 }) }),
     { status: 429 },
   );
+});
+
+test('removed protocol requests fail before network access', async () => {
+  let calls = 0;
+  await assert.rejects(
+    startTurn({
+      endpoint: '/chat',
+      request: { ...request, version: '0.1' },
+      fetchImpl: async () => {
+        calls++;
+        return response();
+      },
+    }),
+    /Unsupported protocol version/,
+  );
+  assert.equal(calls, 0);
 });

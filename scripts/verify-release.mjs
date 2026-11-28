@@ -54,6 +54,8 @@ const npmRun = (name) => [npm, 'run', name];
 try {
   const installed = await command('install-core', [npm, 'ci']);
   if (!installed) throw Error('Core dependencies could not be installed. See install-core.log.');
+  await command('format-check', npmRun('format:check'));
+  await command('lint', npmRun('lint'));
   await command('source-check', npmRun('check'));
   await command('publication-check', npmRun('check:publication'));
   await command('unit-tests', npmRun('test'));
@@ -70,9 +72,11 @@ try {
     [npm, 'install', '--no-audit', '--no-fund', 'puppeteer-core'],
     tooling,
   );
-  await command('browser-chat', npmRun('test:browser:chat'));
   if (driverReady) {
     const require = createRequire(join(tooling, 'package.json'));
+    await command('browser-chat', npmRun('test:browser:chat'), root, {
+      INTLUI_BROWSER_DRIVER: pathToFileURL(require.resolve('puppeteer-core')).href,
+    });
     await command('browser-advanced', npmRun('test:browser:advanced'), root, {
       INTLUI_BROWSER_DRIVER: pathToFileURL(require.resolve('puppeteer-core')).href,
     });
@@ -80,7 +84,7 @@ try {
       INTLUI_BROWSER_DRIVER: pathToFileURL(require.resolve('puppeteer-core')).href,
     });
   } else {
-    for (const name of ['browser-advanced', 'browser-profiles'])
+    for (const name of ['browser-chat', 'browser-advanced', 'browser-profiles'])
       results.push({ name, status: 'skipped', reason: 'Browser driver installation failed' });
   }
 

@@ -50,3 +50,7 @@ export function ExternalHost() {
 // @ts-expect-error Unknown wire versions must remain compile errors.
 const unsupportedRequest: TurnRequest = { ...externalRequest, version: '9.9' };
 void unsupportedRequest;
+
+// @ts-expect-error Wire protocol 0.1 is no longer supported.
+const removedProtocol: import('@intlui/protocol').ProtocolVersion = '0.1';
+void removedProtocol;

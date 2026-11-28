@@ -1,5 +1,6 @@
 import { setTimeout as delay } from 'node:timers/promises';
 import {
+  PROTOCOL_VERSION,
   supportsBlock,
   validateEvent,
   UI_PROFILE,
@@ -50,7 +51,7 @@ export async function runTranslation({
     finalPending = false,
     fatal;
   const scope = {
-    version: input.version ?? '0.1',
+    version: input.version ?? PROTOCOL_VERSION,
     projectId: 'validation',
     conversationId: 'validation',
     turnId: 'validation',

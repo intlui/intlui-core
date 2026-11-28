@@ -23,7 +23,7 @@ const report = () => {
 };
 function apply(state, payload) {
   return reduceEvent(state, {
-    version: '0.1',
+    version: '0.2',
     projectId: state.projectId,
     conversationId: state.conversationId,
     turnId: state.turnId,

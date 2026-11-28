@@ -16,7 +16,7 @@ const fixture = JSON.parse(
 );
 const initial = () => createTurnState(fixture.scope, fixture.request.capabilities);
 const event = (sequence, type, payload = {}) => ({
-  version: '0.1',
+  version: '0.2',
   ...fixture.scope,
   sequence,
   turnRevision: 0,
@@ -153,8 +153,8 @@ test('duplicate IDs, unknown updates and skipped data revisions are rejected', (
   assert.equal(reduceEvent(state, event(3, 'ui.remove', { id: 'tasks' })).blocks.length, 0);
 });
 
-test('legacy text-only surface rejects UI while retaining text fallback', () => {
-  const caps = { surface: 'shopify-account', formats: [], components: [] };
+test('declared text-only capabilities rejects UI while retaining text fallback', () => {
+  const caps = { surface: 'example.text', formats: [], components: [] };
   assert.equal(supportsBlock(caps, fixture.events[1].block), false);
   const state = createTurnState(fixture.scope, caps);
   assert.throws(
@@ -165,10 +165,7 @@ test('legacy text-only surface rejects UI while retaining text fallback', () => 
     reduceEvent(state, event(1, 'text.delta', { text: 'Text fallback' })).text,
     'Text fallback',
   );
-  assert.throws(
-    () => validateCapabilities({ ...caps, formats: ['dil'], components: ['text'] }, '0.1'),
-    /text-only/,
-  );
+  validateCapabilities({ ...caps, formats: ['dil'], components: ['text'] });
 });
 
 test('provider error is explicit and independent from terminal status', () => {

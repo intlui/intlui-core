@@ -73,7 +73,7 @@ A component catalog alone does not define a grammar.
 
 ## Selection and compatibility
 
-Protocol `0.1` supports implicit UI or an explicit profile. Explicit selection uses
+Protocol `0.2` supports implicit UI or an explicit profile. Explicit selection uses
 `capabilities.profile: {id, version}` in requests and the same `profile` on created
 blocks. Events retain the requested protocol version. `format: 'dil'` identifies
 the envelope; the profile defines its grammar. The reducer rejects unsupported

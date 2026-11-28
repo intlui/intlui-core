@@ -7,104 +7,78 @@ import { createServer } from 'node:net';
 import { once } from 'node:events';
 import { diagnosticsDirectory, chromeExecutable } from './local-diagnostics.mjs';
 
-const root = process.cwd(),
-  output = await diagnosticsDirectory('browser-chat');
+// Use the same maintained browser driver as the other release scenarios. The
+// previous raw CDP pipe could time out before creating a page and hid stderr.
+const { default: puppeteer } = await import(process.env.INTLUI_BROWSER_DRIVER || 'puppeteer-core');
+const output = await diagnosticsDirectory('browser-chat');
 console.log('Local diagnostics:', output);
-const profile = await mkdtemp(join(output, 'chrome-'));
 const probe = createServer();
 probe.listen(0, '127.0.0.1');
 await once(probe, 'listening');
 const port = probe.address().port;
 await new Promise((resolve) => probe.close(resolve));
+const origin = 'http://127.0.0.1:' + port;
+const env = { ...process.env, PORT: String(port) };
+delete env.OPENAI_API_KEY;
 const app = spawn(process.execPath, ['examples/vite-node/server.mjs', '--demo'], {
-  cwd: root,
+  cwd: process.cwd(),
   windowsHide: true,
-  env: { ...process.env, PORT: String(port) },
+  env,
   stdio: ['ignore', 'pipe', 'pipe'],
 });
-let logs = '';
-app.stdout.on('data', (chunk) => (logs += chunk));
-app.stderr.on('data', (chunk) => (logs += chunk));
-let chrome,
-  sequence = 0,
-  session;
-const pending = new Map();
-const send = (method, params = {}) =>
-  new Promise((resolve, reject) => {
-    const id = ++sequence,
-      timer = setTimeout(() => {
-        pending.delete(id);
-        reject(Error(`CDP timeout: ${method}`));
-      }, 15000);
-    pending.set(id, {
-      resolve: (value) => {
-        clearTimeout(timer);
-        resolve(value);
-      },
-      reject: (error) => {
-        clearTimeout(timer);
-        reject(error);
-      },
-    });
-    chrome.stdio[3].write(
-      JSON.stringify({ id, method, params, ...(session ? { sessionId: session } : {}) }) + '\0',
-    );
-  });
-const evaluate = async (expression) => {
-  const result = await send('Runtime.evaluate', {
-    expression,
-    returnByValue: true,
-    awaitPromise: true,
-  });
-  if (result.exceptionDetails) throw Error(result.exceptionDetails.text);
-  return result.result.value;
-};
+let logs = '',
+  browser,
+  page,
+  spawnError;
+const pageErrors = [];
+app.on('error', (error) => {
+  spawnError = error;
+});
+app.stdout.on('data', (chunk) => {
+  logs += chunk;
+});
+app.stderr.on('data', (chunk) => {
+  logs += chunk;
+});
+const evaluate = (expression) => page.evaluate(expression);
 async function until(fn, label, timeout = 20000) {
   const end = Date.now() + timeout;
   while (Date.now() < end) {
-    try {
-      if (await fn()) return;
-    } catch {}
-    await delay(30);
+    if (spawnError) throw spawnError;
+    if (app.exitCode !== null) throw Error('Demo server exited: ' + app.exitCode);
+    if (await fn()) return;
+    await delay(50);
   }
-  throw Error(`Timed out: ${label}`);
+  throw Error('Timed out: ' + label);
 }
 try {
-  await until(async () => (await fetch(`http://127.0.0.1:${port}/api/config`)).ok, 'app start');
-  chrome = spawn(
-    chromeExecutable(),
-    [
-      '--headless=new',
-      '--disable-gpu',
-      '--no-first-run',
-      '--no-default-browser-check',
-      '--remote-debugging-pipe',
-      `--user-data-dir=${profile}`,
-      'about:blank',
-    ],
-    { windowsHide: true, stdio: ['ignore', 'ignore', 'ignore', 'pipe', 'pipe'] },
-  );
-  let buffer = '';
-  chrome.stdio[4].setEncoding('utf8');
-  chrome.stdio[4].on('data', (chunk) => {
-    buffer += chunk;
-    let end;
-    while ((end = buffer.indexOf('\0')) !== -1) {
-      const data = JSON.parse(buffer.slice(0, end));
-      buffer = buffer.slice(end + 1);
-      const item = pending.get(data.id);
-      if (item) {
-        pending.delete(data.id);
-        data.error ? item.reject(Error(data.error.message)) : item.resolve(data.result);
-      }
+  await until(async () => {
+    try {
+      return (await fetch(origin + '/api/config', { signal: AbortSignal.timeout(1000) })).ok;
+    } catch {
+      return false;
     }
+  }, 'app start');
+  console.log('Chat server ready');
+  browser = await puppeteer.launch({
+    executablePath: chromeExecutable(),
+    headless: true,
+    // Opt-in only for isolated test environments that cannot start Chrome's sandbox.
+    args: [
+      '--disable-gpu',
+      '--disable-software-rasterizer',
+      ...(process.env.INTLUI_CHROME_NO_SANDBOX === '1' ? ['--no-sandbox'] : []),
+    ],
+    timeout: 30000,
+    protocolTimeout: 30000,
+    dumpio: true,
+    userDataDir: await mkdtemp(join(output, 'chrome-')),
   });
-  const target = await send('Target.createTarget', { url: 'about:blank' });
-  session = (await send('Target.attachToTarget', { targetId: target.targetId, flatten: true }))
-    .sessionId;
-  await send('Page.enable');
-  await send('Runtime.enable');
-  await send('Page.navigate', { url: `http://127.0.0.1:${port}` });
+  console.log('Chrome connected:', await browser.version());
+  page = await browser.newPage();
+  page.on('pageerror', (error) => pageErrors.push(error.message));
+  await page.goto(origin, { waitUntil: 'networkidle0' });
+  console.log('Chat page loaded');
   await until(
     () => evaluate(`Boolean(document.querySelector('form button:not([disabled])'))`),
     'hydrated hook',
@@ -137,10 +111,7 @@ try {
     await evaluate(`document.querySelector('input[type=checkbox]').checked`),
     'Earlier controls must remain mounted',
   );
-  await writeFile(
-    join(output, 'chat.png'),
-    Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64'),
-  );
+  await page.screenshot({ path: join(output, 'chat.png') });
   await evaluate(
     `Array.from(document.querySelectorAll('button')).find(b=>b.textContent==='New conversation').click()`,
   );
@@ -148,19 +119,22 @@ try {
     () => evaluate(`document.querySelectorAll('article').length===0`),
     'conversation reset',
   );
+  assert.deepEqual(pageErrors, [], 'Unexpected browser errors');
   console.log(
     'Browser passed: hook hydration, send, DIL interaction, state across streaming, server history and reset.',
   );
+} catch (error) {
+  await writeFile(
+    join(output, 'failure.json'),
+    JSON.stringify({ error: error.stack, pageErrors }, null, 2),
+  );
+  if (page) await page.screenshot({ path: join(output, 'failure.png') }).catch(() => {});
+  throw error;
 } finally {
-  if (chrome && chrome.exitCode === null) {
-    session = undefined;
-    try {
-      await send('Browser.close');
-    } catch {}
+  try {
+    if (browser) await browser.close();
+  } finally {
+    app.kill();
+    await writeFile(join(output, 'server.log'), logs);
   }
-  for (const item of pending.values()) item.reject(Error('Browser closed'));
-  pending.clear();
-  chrome?.kill();
-  app.kill();
-  await writeFile(join(output, 'server.log'), logs);
 }

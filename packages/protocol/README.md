@@ -2,12 +2,14 @@
 
 ## Language profiles
 
-Protocols `0.1` and `0.2` support implicit UI or an explicit language selection.
+Protocol `0.2` supports implicit UI or an explicit language selection.
 An explicit selection requires `capabilities.profile: {id, version}` in requests and
 `profile` on created blocks. Both descriptor fields are bounded identifiers;
 unknown fields are rejected. `UI_PROFILE` identifies `intlui.ui` version `0.1`.
-`PROTOCOL_VERSION` remains `0.1` for compatibility. Select
-`EXTENSIBLE_PROTOCOL_VERSION` (`0.2`) explicitly for application-owned surfaces.
+`PROTOCOL_VERSION` is `0.2`, the only accepted wire version and the default in
+all helpers. `EXTENSIBLE_PROTOCOL_VERSION` has been removed; use `PROTOCOL_VERSION`.
+Turn states always include `protocolVersion: '0.2'`; rebuild states from valid
+0.2 events rather than injecting old snapshots.
 
 Use `createTurnState(scope, capabilities, request.version)` and `reduceEvent` to
 reject unsupported protocol versions, profile substitutions and mismatched capabilities.
@@ -41,7 +43,7 @@ error/terminal events retain the already-checked block array without serializing
 it again. This avoids work proportional to UI size for every text fragment while
 preserving limits on create/data events. The package tests verify reducer behavior; they do not establish browser rendering performance or provider latency.
 
-Foundation package for the IntlUI product protocol **0.1**, not the
+Foundation package for the IntlUI product protocol **0.2**, not the
 ChatGPT DIL protocol. No dependencies, provider calls, renderer or authentication
 implementation. Run `npm test --workspace @intlui/protocol` from the monorepo,
 or `npm test` in this directory (Node 22+).
@@ -69,15 +71,14 @@ registry. UI support comes from formats and components, never the surface name.
 The wire format remains `dil`; a versioned language profile defines the source
 grammar and implementation. Empty formats require empty components.
 
-Protocol `0.1` retains its frozen surface rules in `src/legacy-surfaces.js` for
-published peers. New surfaces require an explicit `version: '0.2'` request.
-`validateCapabilities(value, version)` can check either contract; when omitted,
-it checks `0.2`. `validateRequest` always checks the request version.
+`validateCapabilities(value, version)` accepts only `0.2` and defaults to it.
+`validateRequest` always checks the explicit request version. Version `0.1`
+is rejected, including for formerly recognized surface names.
 `supportsBlock` compares declared requirements only; it does not inspect DIL.
 
 ## Events
 
-Every event contains the request's `version` (`0.1` or `0.2`), `projectId`, `conversationId`, `turnId`,
+Every event contains the request's `version` (`0.2`), `projectId`, `conversationId`, `turnId`,
 `sequence` (starts at 1), `turnRevision` (starts at 0), and `type`.
 Unknown fields/types/versions are rejected. IDs use 1–128 ASCII letters, digits,
 dot, underscore, colon or hyphen and start with a letter or digit.

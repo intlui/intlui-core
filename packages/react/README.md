@@ -10,10 +10,10 @@ Compilation returns `{artifact, requiredComponents, diagnostics?}`; validation
 throws or returns `false` to reject data. Unknown profiles never fall back to UI.
 
 Create a stable registry outside React rendering. Pass
-`profiles.capabilities(profile)` to `useIntluiChat` (uses protocol 0.1) and
+`profiles.capabilities(profile)` to `useIntluiChat` (uses protocol 0.2) and
 pass `profiles` to `IntluiProvider`, `IntluiAnswer` or `DilSource`.
 Direct `DilSource` also accepts `profile`; omission means the built-in UI language.
-Existing `createRendererCapabilities()` uses the implicit UI protocol 0.1.
+Existing `createRendererCapabilities()` uses the implicit UI profile with protocol 0.2.
 
 Custom renderers receive `artifact: {profile, value}` and `appData` separately.
 Compilation identity stays stable on data updates. The renderer owns its runtime,
