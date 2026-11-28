@@ -19,7 +19,10 @@ export interface StartTurnOptions {
   fetchImpl?: typeof fetch;
 }
 export function startTurn(options: StartTurnOptions): Promise<TurnState>;
-export function readEvents(body: ReadableStream<Uint8Array> | null, options?: { signal?: AbortSignal }): AsyncGenerator<TurnEvent, void, unknown>;
+export function readEvents(
+  body: ReadableStream<Uint8Array> | null,
+  options?: { signal?: AbortSignal },
+): AsyncGenerator<TurnEvent, void, unknown>;
 
 export interface AppendInputOptions {
   apiBaseUrl?: string;
@@ -29,13 +32,20 @@ export interface AppendInputOptions {
   signal?: AbortSignal;
   fetchImpl?: typeof fetch;
 }
-export function appendInput(options: AppendInputOptions): Promise<{turnId: string; replayed: boolean; nextSequence: number}>;
+export function appendInput(
+  options: AppendInputOptions,
+): Promise<{ turnId: string; replayed: boolean; nextSequence: number }>;
 
-export interface TranslateTextStreamOptions extends Omit<StartTurnOptions, 'request' | 'endpoint' | 'token'> {
+export interface TranslateTextStreamOptions extends Omit<
+  StartTurnOptions,
+  'request' | 'endpoint' | 'token'
+> {
   token: string;
-  request: Omit<TurnRequest, 'input' | 'previousTurnId'> & {input: {mode: 'translate-stream'; text: ''}};
+  request: Omit<TurnRequest, 'input' | 'previousTurnId'> & {
+    input: { mode: 'translate-stream'; text: '' };
+  };
   /** The adapter must honor signal to release upstream resources. */
-  source: (options: {signal: AbortSignal}) => AsyncIterable<string>;
+  source: (options: { signal: AbortSignal }) => AsyncIterable<string>;
   /** UTF-16 characters per frame, 2..4096 (default 1024). */
   chunkChars?: number;
   /** Maximum batching wait in ms, 0..2000 (default 100); 0 disables coalescing. */
@@ -54,12 +64,20 @@ export interface TextSource extends AsyncIterable<string> {
   readonly closed: boolean;
 }
 /** Single consumer; abort/iterator return discard queued text. Limits count UTF-16 characters. */
-export function createTextSource(options?: {signal?: AbortSignal; maxBufferedChars?: number; maxBufferedChunks?: number}): TextSource;
+export function createTextSource(options?: {
+  signal?: AbortSignal;
+  maxBufferedChars?: number;
+  maxBufferedChunks?: number;
+}): TextSource;
 
-export interface TranscriptEvent { sequence: number; text: string; final: boolean }
+export interface TranscriptEvent {
+  sequence: number;
+  text: string;
+  final: boolean;
+}
 export interface TranscriptSource extends AsyncIterable<string> {
   /** Only exact replay of the last finalized segment is accepted. Invalid input fails the source. */
-  push(event: TranscriptEvent): {committed: boolean; replayed: boolean; nextSequence: number};
+  push(event: TranscriptEvent): { committed: boolean; replayed: boolean; nextSequence: number };
   /** Rejects an unfinished provisional segment; finalize it explicitly, possibly with empty text. */
   end(): void;
   fail(error: Error): void;
@@ -69,7 +87,13 @@ export interface TranscriptSource extends AsyncIterable<string> {
   readonly bufferedChars: number;
 }
 /** Provider-neutral ordered utterances, not audio transport or playback synchronization. */
-export function createTranscriptSource(options?: {signal?: AbortSignal; maxSegmentChars?: number; separator?: string; maxBufferedChars?: number; maxBufferedChunks?: number}): TranscriptSource;
+export function createTranscriptSource(options?: {
+  signal?: AbortSignal;
+  maxSegmentChars?: number;
+  separator?: string;
+  maxBufferedChars?: number;
+  maxBufferedChunks?: number;
+}): TranscriptSource;
 
 export interface OpenAIRealtimeSource extends AsyncIterable<string> {
   /** Already-decoded server event. False means unrelated or an exact duplicate; malformed selected events fail the source. */
@@ -81,8 +105,17 @@ export interface OpenAIRealtimeSource extends AsyncIterable<string> {
   readonly bufferedChars: number;
 }
 /** Assistant output transcript only. No audio, credentials, session creation, playback clock or reconnection. */
-export function createOpenAIRealtimeSource(options: {responseId: string; itemId: string; outputIndex?: number; contentIndex?: number;
-  signal?: AbortSignal; maxTextChars?: number; maxEvents?: number; maxBufferedChars?: number; maxBufferedChunks?: number}): OpenAIRealtimeSource;
+export function createOpenAIRealtimeSource(options: {
+  responseId: string;
+  itemId: string;
+  outputIndex?: number;
+  contentIndex?: number;
+  signal?: AbortSignal;
+  maxTextChars?: number;
+  maxEvents?: number;
+  maxBufferedChars?: number;
+  maxBufferedChunks?: number;
+}): OpenAIRealtimeSource;
 
 export interface OpenAIRealtimeSubscription extends AsyncIterable<string> {
   /** Local abort and listener cleanup only; never closes the caller's transport or sends a remote cancel. */
@@ -92,7 +125,11 @@ export interface OpenAIRealtimeSubscription extends AsyncIterable<string> {
   readonly bufferedChars: number;
 }
 /** Attach before the first selected delta; ordered JSON string message events are required. */
-export function subscribeOpenAIRealtimeSource(options: Parameters<typeof createOpenAIRealtimeSource>[0] & {
-  transport: Pick<EventTarget, 'addEventListener' | 'removeEventListener'> & {readonly readyState: number | string};
-  maxMessageChars?: number;
-}): OpenAIRealtimeSubscription;
+export function subscribeOpenAIRealtimeSource(
+  options: Parameters<typeof createOpenAIRealtimeSource>[0] & {
+    transport: Pick<EventTarget, 'addEventListener' | 'removeEventListener'> & {
+      readonly readyState: number | string;
+    };
+    maxMessageChars?: number;
+  },
+): OpenAIRealtimeSubscription;

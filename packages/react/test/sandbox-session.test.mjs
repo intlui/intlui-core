@@ -4,23 +4,52 @@ import { createSandboxSession } from '../src/sandbox-session.js';
 
 function harness(t) {
   t.mock.timers.enable({ apis: ['setTimeout'] });
-  const sent = [], views = [];
-  let closes = 0, portCloses = 0, data = { revision: 1 };
-  const port = { onmessage: null, postMessage: message => sent.push(message), close: () => { portCloses++; } };
-  const session = createSandboxSession({ port, timeoutMs: 40, startupTimeoutMs: 100,
-    getInitialLoad: () => ({ artifact: { code: 'fixture', appData: data }, environment: { theme: 'dark' } }),
-    onView: view => views.push(view), onClose: () => { closes++; } });
+  const sent = [],
+    views = [];
+  let closes = 0,
+    portCloses = 0,
+    data = { revision: 1 };
+  const port = {
+    onmessage: null,
+    postMessage: (message) => sent.push(message),
+    close: () => {
+      portCloses++;
+    },
+  };
+  const session = createSandboxSession({
+    port,
+    timeoutMs: 40,
+    startupTimeoutMs: 100,
+    getInitialLoad: () => ({
+      artifact: { code: 'fixture', appData: data },
+      environment: { theme: 'dark' },
+    }),
+    onView: (view) => views.push(view),
+    onClose: () => {
+      closes++;
+    },
+  });
   const receive = port.onmessage;
   t.after(() => session.dispose());
-  return { session, port, sent, views, receive: data => receive({ data }),
-    updateInitial: value => { data = value; }, counts: () => [closes, portCloses] };
+  return {
+    session,
+    port,
+    sent,
+    views,
+    receive: (data) => receive({ data }),
+    updateInitial: (value) => {
+      data = value;
+    },
+    counts: () => [closes, portCloses],
+  };
 }
 
-test('handshake loads newest data once, acknowledges independent commands and disposes without a false error', t => {
+test('handshake loads newest data once, acknowledges independent commands and disposes without a false error', (t) => {
   const h = harness(t);
   assert.equal(h.session.post({ type: 'data' }), undefined);
   h.updateInitial({ revision: 2 });
-  h.receive({ type: 'ready' }); h.receive({ type: 'ready' });
+  h.receive({ type: 'ready' });
+  h.receive({ type: 'ready' });
   assert.equal(h.sent.length, 1);
   assert.deepEqual(h.sent[0].artifact.appData, { revision: 2 });
   assert.equal(h.sent[0].environment.theme, 'dark');
@@ -30,19 +59,32 @@ test('handshake loads newest data once, acknowledges independent commands and di
   t.mock.timers.tick(150);
   assert.deepEqual(h.counts(), [0, 0]);
   h.session.post({ type: 'trigger', id: 8 });
-  h.session.dispose(); h.session.dispose();
+  h.session.dispose();
+  h.session.dispose();
   t.mock.timers.tick(150);
   h.receive({ type: 'snapshot', tree: { type: 'button' } });
   assert.deepEqual(h.counts(), [1, 1]);
   assert.deepEqual(h.views, []);
 });
 
-test('recoverable runtime errors remove stale controls and allow later valid snapshots', t => {
+test('recoverable runtime errors remove stale controls and allow later valid snapshots', (t) => {
   const h = harness(t);
-  h.receive({ type: 'ready' }); h.receive({ type: 'ack', sequence: 1 });
-  h.receive({ type: 'snapshot', sequence: 1, tree: { type: 'button' }, diagnostics: ['old warning'] });
+  h.receive({ type: 'ready' });
+  h.receive({ type: 'ack', sequence: 1 });
+  h.receive({
+    type: 'snapshot',
+    sequence: 1,
+    tree: { type: 'button' },
+    diagnostics: ['old warning'],
+  });
   h.receive({ type: 'error', sequence: 1, message: 'Invalid chart data' });
-  assert.deepEqual(h.views.at(-1), { tree: null, diagnostics: [], sequence: 1, error: 'Invalid chart data', loading: false });
+  assert.deepEqual(h.views.at(-1), {
+    tree: null,
+    diagnostics: [],
+    sequence: 1,
+    error: 'Invalid chart data',
+    loading: false,
+  });
   assert.deepEqual(h.counts(), [0, 0]);
   const id = h.session.post({ type: 'data', appData: { valid: true } });
   h.receive({ type: 'snapshot', sequence: id, tree: { type: 'checkbox' } });
@@ -51,7 +93,7 @@ test('recoverable runtime errors remove stale controls and allow later valid sna
   assert.equal(h.views.at(-1).error, null);
 });
 
-test('unacknowledged command expires even when another command is acknowledged; late replies cannot revive UI', t => {
+test('unacknowledged command expires even when another command is acknowledged; late replies cannot revive UI', (t) => {
   const h = harness(t);
   h.receive({ type: 'ready' });
   h.receive({ type: 'snapshot', sequence: 1, tree: { type: 'button' } });
@@ -68,7 +110,7 @@ test('unacknowledged command expires even when another command is acknowledged; 
   assert.equal(h.views.length, count);
 });
 
-test('startup timeout and fatal worker errors close the transport once and clear the visible tree', t => {
+test('startup timeout and fatal worker errors close the transport once and clear the visible tree', (t) => {
   const h = harness(t);
   t.mock.timers.tick(101);
   assert.match(h.views.at(-1).error, /Sandbox unavailable/);
@@ -77,19 +119,27 @@ test('startup timeout and fatal worker errors close the transport once and clear
   assert.equal(h.views.length, 1);
 });
 
-test('fatal error after rendering removes the tree and ignores further worker messages', t => {
+test('fatal error after rendering removes the tree and ignores further worker messages', (t) => {
   const h = harness(t);
-  h.receive({ type: 'ready' }); h.receive({ type: 'ack', sequence: 1 });
+  h.receive({ type: 'ready' });
+  h.receive({ type: 'ack', sequence: 1 });
   h.receive({ type: 'snapshot', sequence: 1, tree: { type: 'input' } });
   h.receive({ type: 'fatal', message: 'Worker crashed' });
   h.receive({ type: 'snapshot', sequence: 1, tree: { type: 'input' } });
-  assert.deepEqual(h.views.at(-1), { tree: null, diagnostics: [], loading: false, error: 'Worker crashed' });
+  assert.deepEqual(h.views.at(-1), {
+    tree: null,
+    diagnostics: [],
+    loading: false,
+    error: 'Worker crashed',
+  });
   assert.deepEqual(h.counts(), [1, 1]);
 });
 
-test('structured clone or closed-port send failures become terminal UI errors rather than escaping the event handler', t => {
+test('structured clone or closed-port send failures become terminal UI errors rather than escaping the event handler', (t) => {
   const h = harness(t);
-  h.port.postMessage = () => { throw new Error('DataCloneError'); };
+  h.port.postMessage = () => {
+    throw new Error('DataCloneError');
+  };
   assert.doesNotThrow(() => h.receive({ type: 'ready' }));
   assert.match(h.views.at(-1).error, /DataCloneError/);
   assert.equal(h.views.at(-1).tree, null);

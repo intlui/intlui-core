@@ -65,20 +65,32 @@ DIL in its isolated sandbox.
 ## Standalone chat
 
 ```jsx
-import {IntluiAnswer, useIntluiChat} from '@intlui/react';
+import { IntluiAnswer, useIntluiChat } from '@intlui/react';
 import '@intlui/react/styles.css';
 
 function Answers() {
-  const chat = useIntluiChat({endpoint:'/api/chat'});
-  return <>
-    <button disabled={chat.busy} onClick={() => {void chat.send('Create a checklist').catch(() => {});}}>Send</button>
-    <button onClick={chat.stop}>Stop</button>
-    <button onClick={chat.reset}>New conversation</button>
-    {chat.error && <p role="alert">{chat.error.message}</p>}
-    {chat.items.map(item => <article key={item.id}>
-      <p>{item.prompt}</p><IntluiAnswer state={item.state} interruption={item.interruption}/>
-    </article>)}
-  </>;
+  const chat = useIntluiChat({ endpoint: '/api/chat' });
+  return (
+    <>
+      <button
+        disabled={chat.busy}
+        onClick={() => {
+          void chat.send('Create a checklist').catch(() => {});
+        }}
+      >
+        Send
+      </button>
+      <button onClick={chat.stop}>Stop</button>
+      <button onClick={chat.reset}>New conversation</button>
+      {chat.error && <p role="alert">{chat.error.message}</p>}
+      {chat.items.map((item) => (
+        <article key={item.id}>
+          <p>{item.prompt}</p>
+          <IntluiAnswer state={item.state} interruption={item.interruption} />
+        </article>
+      ))}
+    </>
+  );
 }
 ```
 
@@ -122,7 +134,7 @@ import { IntluiAnswer } from '@intlui/react';
 import '@intlui/react/styles.css';
 
 // state is produced by @intlui/protocol createTurnState/reduceEvent.
-<IntluiAnswer state={state} theme="light" />
+<IntluiAnswer state={state} theme="light" />;
 ```
 
 The package exports compiled ESM JavaScript and CSS from `dist/`; consumers do
@@ -157,11 +169,15 @@ import '@intlui/react/styles.css';
 const components: DilComponents = {
   checkbox: ({ checked, disabled, onChange, children, className }) => (
     <label className={className}>
-      <input type="checkbox" checked={checked ?? false} disabled={disabled}
-        onChange={event => onChange(event.target.checked)} />
+      <input
+        type="checkbox"
+        checked={checked ?? false}
+        disabled={disabled}
+        onChange={(event) => onChange(event.target.checked)}
+      />
       {children}
     </label>
-  )
+  ),
 };
 <DilSource source="<text>Hello</text>" components={components} />;
 ```
@@ -220,7 +236,7 @@ import { IntluiProvider, IntluiAnswer } from '@intlui/react';
 <IntluiProvider theme="dark" components={myAdapters} classNames={myClasses}>
   <IntluiAnswer state={firstTurn} />
   <IntluiAnswer state={secondTurn} theme="light" />
-</IntluiProvider>
+</IntluiProvider>;
 ```
 
 Nested providers and renderer props override inherited settings by component
@@ -246,19 +262,24 @@ unknown runtime codes receive a neutral unavailable message, never a success lab
 ```jsx
 const classNames = {
   checkbox: 'rounded border border-teal-500 p-3',
-  button: 'rounded bg-teal-700 text-white px-4 py-2'
+  button: 'rounded bg-teal-700 text-white px-4 py-2',
 };
 
 function Checkbox({ checked, disabled, onChange, children, className }) {
-  return <label className={className}>
-    <input type="checkbox" checked={!!checked} disabled={disabled}
-      onChange={event => onChange(event.target.checked)} />
-    {children}
-  </label>;
+  return (
+    <label className={className}>
+      <input
+        type="checkbox"
+        checked={!!checked}
+        disabled={disabled}
+        onChange={(event) => onChange(event.target.checked)}
+      />
+      {children}
+    </label>
+  );
 }
 
-<IntluiAnswer state={state} classNames={classNames}
-  components={{ checkbox: Checkbox }} />
+<IntluiAnswer state={state} classNames={classNames} components={{ checkbox: Checkbox }} />;
 ```
 
 Adapters are trusted host React components, never source supplied by the model.
@@ -284,13 +305,13 @@ avoid increasing their specificity. This prevents these rules styling elements
 outside the renderer, even with matching `intl-*` classes. It is not a Shadow
 DOM boundary: host rules can still style elements inside the renderer.
 
-| Control | Controlled prop | Callback value |
-| --- | --- | --- |
-| checkbox | `checked` | `onChange(boolean)` |
-| input | `value` | `onChange(string)` |
-| slider | `value` | `onChange(number)` |
-| select / segmented-control | `value` | `onChange(string)` |
-| button / pressable | `disabled` | `onClick()` |
+| Control                    | Controlled prop | Callback value      |
+| -------------------------- | --------------- | ------------------- |
+| checkbox                   | `checked`       | `onChange(boolean)` |
+| input                      | `value`         | `onChange(string)`  |
+| slider                     | `value`         | `onChange(number)`  |
+| select / segmented-control | `value`         | `onChange(string)`  |
+| button / pressable         | `disabled`      | `onClick()`         |
 
 The external consumer fixture tests reference controls against custom host
 adapters for checkbox, input, slider, select, segmented-control and button.
@@ -361,7 +382,6 @@ No provider API, credentials, tenant authority or transport is implemented here.
 The `requiredComponents` contract is enforced upstream; declared capabilities
 alone are not static verification that arbitrary source uses only those tags.
 
-
 ## Next.js App Router
 
 The compiled root entry preserves `"use client"`. Server Components can import
@@ -415,7 +435,6 @@ fallback, control removal and recovery, but its latest execution is pending
 because Chrome startup is unavailable in the agent environment. This is a
 lifecycle correction, not a security audit of arbitrary generated code.
 
-
 ### Interrupted client connections
 
 Pass `interruption="cancelled"` after a local cancellation or
@@ -430,6 +449,7 @@ The rendering tests cover both notices and terminal-state precedence. Browser
 fixtures also assert cancellation notices per turn; these new browser assertions
 remain unverified locally because Chrome cannot currently start in the agent
 execution environment.
+
 # Renderer capabilities
 
 Use the library profile when constructing requests instead of copying a component
@@ -440,7 +460,8 @@ import { createRendererCapabilities } from '@intlui/react/capabilities';
 
 const capabilities = createRendererCapabilities();
 const limitedWidget = createRendererCapabilities({
-  surface: 'widget', components: ['text', 'checkbox'],
+  surface: 'widget',
+  components: ['text', 'checkbox'],
 });
 ```
 
@@ -462,4 +483,3 @@ mixed errors retain the generic partial-response label and their supplied messag
 Cancellation, failure and local disconnection keep their own status. Presentation
 does not modify protocol errors or text, restart translation, or remove blocks.
 The shared renderer applies this behavior to both the website and widget.
-

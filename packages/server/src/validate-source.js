@@ -5,7 +5,8 @@ const components = new Set([...createRendererCapabilities().components, 'Chart',
 const apis = new Set(['useState', 'useConstants', 'useAppData', 'useTheme']);
 
 export function compileUiSource(source) {
-  if (typeof source !== 'string' || !source.trim() || source.length > 50000) throw Error('Invalid source.');
+  if (typeof source !== 'string' || !source.trim() || source.length > 50000)
+    throw Error('Invalid source.');
   const compiled = compileDil(source);
   function visit(value) {
     if (!value || typeof value !== 'object') return;
@@ -22,7 +23,10 @@ export function compileUiSource(source) {
     }
   }
   visit(compiled.ast);
-  if (compiled.diagnostics.some(item => item.severity !== 'info')) throw Error('Source did not compile.');
+  if (compiled.diagnostics.some((item) => item.severity !== 'info'))
+    throw Error('Source did not compile.');
   return compiled;
 }
-export function validateSource(source) {return compileUiSource(source).requiredComponents;}
+export function validateSource(source) {
+  return compileUiSource(source).requiredComponents;
+}

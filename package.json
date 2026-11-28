@@ -34,9 +34,17 @@
     "test:browser:chat": "node scripts/test-chat-browser.mjs",
     "test:browser:advanced": "node scripts/test-advanced-browser.mjs",
     "test:browser:profiles": "node scripts/test-release-browser.mjs profiles",
-    "test:browser:next": "node scripts/test-release-browser.mjs next"
+    "test:browser:next": "node scripts/test-release-browser.mjs next",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "eslint . --max-warnings 0",
+    "lint:fix": "eslint . --fix --max-warnings 0"
   },
   "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "eslint": "10.16.0",
+    "globals": "17.14.0",
+    "prettier": "3.10.1",
     "vite": "^8.3.5"
   },
   "repository": {

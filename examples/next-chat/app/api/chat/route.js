@@ -1,4 +1,4 @@
-import {createExampleChat} from '../../../chat-server.mjs';
+import { createExampleChat } from '../../../chat-server.mjs';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 let handler;

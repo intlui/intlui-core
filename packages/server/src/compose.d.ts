@@ -1,1 +1,1 @@
-export {composeProvider} from './engine.js';
+export { composeProvider } from './engine.js';

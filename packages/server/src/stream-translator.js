@@ -39,17 +39,41 @@ Do not output program fragments; every source must compile on its own.
 `;
 
 export function createStreamTranslator(settings) {
-  return async function* translate({ intent = '', capabilities, profile, instructions, delta, blocks, sourceComplete = false, signal, onUsage = () => {} }) {
+  return async function* translate({
+    intent = '',
+    capabilities,
+    profile,
+    instructions,
+    delta,
+    blocks,
+    sourceComplete = false,
+    signal,
+    onUsage = () => {},
+  }) {
     const combined = AbortSignal.any([signal, AbortSignal.timeout(settings.timeoutMs || 60000)]);
     let buffer = '';
-    for await (const token of responseText({ ...settings, signal: combined, instructions: instructions ? PROFILE_OPERATIONS + instructions : settings.instructions || STREAM_INSTRUCTIONS,
-      onEvent: event => { if (event.stage === 'completed') onUsage(event.usage); },
-      input: [{ role: 'user', content: JSON.stringify({ intent, capabilities, profile, delta, blocks, sourceComplete }) }] })) {
+    for await (const token of responseText({
+      ...settings,
+      signal: combined,
+      instructions: instructions
+        ? PROFILE_OPERATIONS + instructions
+        : settings.instructions || STREAM_INSTRUCTIONS,
+      onEvent: (event) => {
+        if (event.stage === 'completed') onUsage(event.usage);
+      },
+      input: [
+        {
+          role: 'user',
+          content: JSON.stringify({ intent, capabilities, profile, delta, blocks, sourceComplete }),
+        },
+      ],
+    })) {
       buffer += token;
       if (buffer.length > 100000) throw Error('UI operation too large');
       let boundary;
       while ((boundary = buffer.indexOf('\n')) >= 0) {
-        const line = buffer.slice(0, boundary).trim(); buffer = buffer.slice(boundary + 1);
+        const line = buffer.slice(0, boundary).trim();
+        buffer = buffer.slice(boundary + 1);
         if (line) yield JSON.parse(line);
       }
     }

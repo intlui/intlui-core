@@ -1,4 +1,58 @@
-# DIL profiles and shared components
+# Understanding the core
+
+## Follow one chat request
+
+Start with the runnable application, then follow the calls into the packages.
+The browser owns presentation and interaction; the server owns authentication,
+provider access and conversation history. The protocol is their shared contract.
+
+1. [Chat.jsx](examples/vite-node/Chat.jsx) calls `chat.send(draft)` and renders
+   each response with `IntluiAnswer`. This is the smallest view of the public API.
+2. [useIntluiChat.js](packages/react/src/useIntluiChat.js) connects React to a
+   controller using `useSyncExternalStore`. It stops the old controller when its
+   configuration changes or the component unmounts.
+3. [chat-controller.js](packages/react/src/chat-controller.js) owns the list of
+   messages, the active request and the previous completed turn ID. Read `send`,
+   `stop` and `reset`; notice how request identity rejects late callbacks.
+4. [client/src/index.js](packages/client/src/index.js) sends the HTTP request.
+   `readEvents` reconstructs newline-delimited JSON from network chunks;
+   `startTurn` reduces each event and publishes the resulting state.
+5. [server/src/index.js](packages/server/src/index.js) exposes `createChatHandler`.
+   It checks identity, origin, limits and profile access, loads history, then
+   returns a stream. Read the example's
+   [chat-server.mjs](examples/vite-node/chat-server.mjs) to see how it is wired up.
+6. [translation-pipeline.js](packages/server/src/translation-pipeline.js) coordinates
+   source text and UI translation. It validates model operations before emitting
+   events; compiled artifacts stay on the server.
+7. [protocol/src/index.js](packages/protocol/src/index.js) defines validation and
+   `reduceEvent`, used on both sides. This is where event ordering, turn identity
+   and block revisions become enforceable rules.
+8. [IntluiAnswer.jsx](packages/react/src/IntluiAnswer.jsx) renders text and blocks.
+   `DilSource` compiles source separately from data updates, preserving the
+   existing runtime and its local interactive state.
+
+The server emits events back through steps 4, 3 and 2 to update step 1. A network
+chunk is not an event, and an event is not the entire conversation state.
+
+## Terms to keep distinct
+
+| Term         | Meaning                                                                      |
+| ------------ | ---------------------------------------------------------------------------- |
+| Turn         | One request and its streamed response; a conversation links completed turns. |
+| Event        | One protocol message, such as a text delta or a UI data update.              |
+| Block        | An identified UI instance with immutable source and revisioned data.         |
+| Profile      | A versioned grammar with compiler, validation and renderer adapters.         |
+| Capabilities | The surface, formats and components the caller can render.                   |
+| Artifact     | A compiled representation owned by an adapter, separate from wire data.      |
+
+For executable examples of the rules, read
+[chat-controller.test.mjs](packages/react/test/chat-controller.test.mjs),
+[protocol.test.mjs](packages/protocol/test/protocol.test.mjs) and
+[handler.test.mjs](packages/server/test/handler.test.mjs) alongside the source.
+Run `npm run dev:chat:demo` to explore the flow with synthetic responses and no
+provider calls. Then move to the custom profile example described below.
+
+## DIL profiles and shared components
 
 The core supports profiles with different syntax, compilation, data validation
 and renderers. The built-in UI profile is `intlui.ui`, version `0.1`.

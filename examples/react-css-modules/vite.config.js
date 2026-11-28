@@ -1,7 +1,13 @@
-import {fileURLToPath} from 'node:url';
-import {defineConfig} from 'vite';
+import { fileURLToPath } from 'node:url';
+import { defineConfig } from 'vite';
 
-export default defineConfig({build:{rollupOptions:{input:{
-  main:fileURLToPath(new URL('./index.html',import.meta.url)),
-  streaming:fileURLToPath(new URL('./streaming.html',import.meta.url))
-}}}});
+export default defineConfig({
+  build: {
+    rollupOptions: {
+      input: {
+        main: fileURLToPath(new URL('./index.html', import.meta.url)),
+        streaming: fileURLToPath(new URL('./streaming.html', import.meta.url)),
+      },
+    },
+  },
+});

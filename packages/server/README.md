@@ -27,26 +27,25 @@ profile in capabilities and receive profile-tagged blocks. No discovery endpoint
 or automatic fallback is provided. Source generation instructions remain separate
 from the selected adapter's translation instructions.
 
-
 A standalone chat server for text and DIL. Use your OpenAI key, validate UI
 operations and stream progressive events to React.
 
 ```js
-import {createChatHandler, createOpenAiProvider} from '@intlui/server';
+import { createChatHandler, createOpenAiProvider } from '@intlui/server';
 
 const provider = createOpenAiProvider({
   apiKey: process.env.OPENAI_API_KEY,
   model: process.env.OPENAI_MODEL,
   translationModel: process.env.OPENAI_TRANSLATION_MODEL || process.env.OPENAI_MODEL,
-  instructions: 'Use the supplied facts, preserving qualifications and limitations.'
+  instructions: 'Use the supplied facts, preserving qualifications and limitations.',
 });
 
 export const POST = createChatHandler({
   provider,
-  authenticate: async request => {
+  authenticate: async (request) => {
     const session = await verifyYourSession(request);
-    return session ? {userId: session.userId} : null;
-  }
+    return session ? { userId: session.userId } : null;
+  },
 });
 ```
 
@@ -58,10 +57,9 @@ In Next.js, export the handler from `app/api/chat/route.js` and set
 `export const runtime = 'nodejs'`. With Node HTTP:
 
 ```js
-import {createServer} from 'node:http';
-import {toNodeHandler} from '@intlui/server/node';
-createServer(toNodeHandler(POST, {origin:'http://127.0.0.1:3000'}))
-  .listen(3000, '127.0.0.1');
+import { createServer } from 'node:http';
+import { toNodeHandler } from '@intlui/server/node';
+createServer(toNodeHandler(POST, { origin: 'http://127.0.0.1:3000' })).listen(3000, '127.0.0.1');
 ```
 
 The adapter uses a server-configured origin. In Express, mount it before
@@ -80,11 +78,11 @@ deduplication after restart or expiry.
 
 Supply a `store` with these asynchronous methods:
 
-| Method | Contract |
-| --- | --- |
-| `claim(userId, requestId)` | Atomic admission; `false` if already used |
-| `get(userId, turnId)` | That user's turn or `null` |
-| `save(userId, turn)` | Save text, context, profile and turn status |
+| Method                     | Contract                                    |
+| -------------------------- | ------------------------------------------- |
+| `claim(userId, requestId)` | Atomic admission; `false` if already used   |
+| `get(userId, turnId)`      | That user's turn or `null`                  |
+| `save(userId, turn)`       | Save text, context, profile and turn status |
 
 For multiple instances or serverless deployments, connect a shared database with
 isolation, atomic deduplication and retention. Handler concurrency limits are

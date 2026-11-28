@@ -7,12 +7,12 @@ React chat with text responses and interactive DIL interfaces, running on your
 server with your OpenAI key. No IntlUI account or hosted service is required.
 Protocol 0.1 supports implicit UI or explicitly selected language profiles.
 
-| Package | Purpose |
-| --- | --- |
-| `@intlui/react` | Renderer, components and `useIntluiChat` hook |
-| `@intlui/client` | Streaming, cancellation and backend transport |
-| `@intlui/server` | HTTP handler, conversations, OpenAI and DIL translation |
-| `@intlui/protocol` | Shared events and validation |
+| Package            | Purpose                                                 |
+| ------------------ | ------------------------------------------------------- |
+| `@intlui/react`    | Renderer, components and `useIntluiChat` hook           |
+| `@intlui/client`   | Streaming, cancellation and backend transport           |
+| `@intlui/server`   | HTTP handler, conversations, OpenAI and DIL translation |
+| `@intlui/protocol` | Shared events and validation                            |
 
 ## Try the chat
 
@@ -68,6 +68,9 @@ Install all four archives from `dist/packages` in your project with
   files, timers, media, dragging, WebGL, maps and local data.
 
 ## Development
+
+Start with the [guided code walkthrough](ARCHITECTURE.md#follow-one-chat-request)
+to follow a message from the React form through the server and back to the UI.
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md), [VERSIONING.md](VERSIONING.md) and
 [TESTING.md](TESTING.md). Source, documentation and built-in interface text are English.

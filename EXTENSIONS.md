@@ -22,25 +22,31 @@ live in `custom-counter.js`; its React implementation is in `custom-renderer.jsx
 The adapter composes existing primitives, but can render its own React components.
 
 ```jsx
-import {useIntluiChat, IntluiAnswer} from '@intlui/react';
-import {profile} from './custom-counter.js';
-import {profiles} from './custom-renderer.jsx';
+import { useIntluiChat, IntluiAnswer } from '@intlui/react';
+import { profile } from './custom-counter.js';
+import { profiles } from './custom-renderer.jsx';
 
-const capabilities = profiles.capabilities(profile, {surface: 'example.dashboard'});
+const capabilities = profiles.capabilities(profile, { surface: 'example.dashboard' });
 function Chat() {
-  const chat = useIntluiChat({endpoint: '/api/chat', protocolVersion: '0.2', capabilities});
-  return <>{chat.items.map(item =>
-    <IntluiAnswer key={item.id} state={item.state} profiles={profiles}/>
-  )}</>;
+  const chat = useIntluiChat({ endpoint: '/api/chat', protocolVersion: '0.2', capabilities });
+  return (
+    <>
+      {chat.items.map((item) => (
+        <IntluiAnswer key={item.id} state={item.state} profiles={profiles} />
+      ))}
+    </>
+  );
 }
 ```
 
 ```js
-import {createChatHandler} from '@intlui/server';
-import {serverProfile} from './custom-counter.js';
+import { createChatHandler } from '@intlui/server';
+import { serverProfile } from './custom-counter.js';
 
 const handler = createChatHandler({
-  provider, authenticate, profiles: [serverProfile],
+  provider,
+  authenticate,
+  profiles: [serverProfile],
   // Optionally authorize profile use for the authenticated caller.
 });
 ```
