@@ -1,0 +1,11 @@
+node_modules/
+dist/
+dist-portable/
+build/
+coverage/
+.next/
+package-lock.json
+next-env.d.ts
+captures/
+test-output/
+.env*

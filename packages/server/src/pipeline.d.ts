@@ -1,1 +1,1 @@
-export {runTranslation} from './engine.js';
+export { runTranslation } from './engine.js';

@@ -11,15 +11,19 @@ the default raw message limit is 1,000,000 UTF-16 units, including ignored event
 This is the Realtime server-event contract, not the separate GPT-Live protocol.
 
 ```js
-import {subscribeOpenAIRealtimeSource, translateTextStream} from '@intlui/client';
+import { subscribeOpenAIRealtimeSource, translateTextStream } from '@intlui/client';
 
 // These bindings come from the host's already authorized Realtime session.
 const subscription = subscribeOpenAIRealtimeSource({
-  transport: connectedChannel, ...selectedPart, signal: controller.signal,
+  transport: connectedChannel,
+  ...selectedPart,
+  signal: controller.signal,
 });
 try {
   await translateTextStream({
-    ...intluiOptions, signal: controller.signal, source: () => subscription,
+    ...intluiOptions,
+    signal: controller.signal,
+    source: () => subscription,
   });
 } finally {
   subscription.dispose();
@@ -76,6 +80,7 @@ yet align UI with what the listener has actually heard. No live provider validat
 is claimed; fixtures test the documented event shape and the local HTTP pipeline.
 
 Official contract checked 25 October 2026:
+
 - https://developers.openai.com/api/reference/resources/realtime/server-events#response.output_audio_transcript.delta
 - https://developers.openai.com/api/reference/resources/realtime/server-events#response.output_audio_transcript.done
 - https://developers.openai.com/api/reference/resources/realtime/server-events#response.done
@@ -87,11 +92,11 @@ source accepted by `translateTextStream`. It does not acquire audio or connect t
 a speech provider. Normalize provider events to `{sequence, text, final}` first.
 
 ```js
-const transcript = createTranscriptSource({signal});
-transcript.push({sequence: 1, text: 'five items', final: false});
-transcript.push({sequence: 1, text: 'four items', final: true});
+const transcript = createTranscriptSource({ signal });
+transcript.push({ sequence: 1, text: 'five items', final: false });
+transcript.push({ sequence: 1, text: 'four items', final: true });
 // The finalized sentence is already available to the translator here.
-transcript.push({sequence: 2, text: 'Delivery tomorrow.', final: true});
+transcript.push({ sequence: 2, text: 'Delivery tomorrow.', final: true });
 transcript.end();
 ```
 
@@ -129,9 +134,9 @@ const state = await startTurn({
     requestId: crypto.randomUUID(),
     intent: 'Preserve all facts',
     input: { mode: 'generate', text: 'Explain the available plans' },
-    capabilities: { surface: 'text', formats: [], components: [] }
+    capabilities: { surface: 'text', formats: [], components: [] },
   },
-  onState: next => renderAnswer(next)
+  onState: (next) => renderAnswer(next),
 });
 ```
 
@@ -164,7 +169,6 @@ Run `npm test --workspace @intlui/client` from the workspace root. Shared
 cancellation and parsing regressions also run in the website test suite against
 both the website and widget wrappers. No tests call paid models.
 
-
 ## Independent installation audit
 
 Run `npm run audit:consumer` from the core root. It installs all four package archives in an external temporary project and checks a standalone simulated chat, React primitives and a Vite build. It uses cached/local dependencies; registry downloading, TypeScript and browser compatibility are not verified by this command. Logs stay in the system temporary directory. See the repository STATUS.md for remaining checks.
@@ -194,7 +198,6 @@ Respect the server's frame, total-character and idle limits. Abort the output
 request if your producer fails so the server can release the active turn.
 See the API README for the complete input endpoint and lifecycle contract.
 
-
 ### Connect an asynchronous text source
 
 `translateTextStream` manages the producer and output concurrently:
@@ -203,14 +206,19 @@ See the API README for the complete input endpoint and lifecycle contract.
 import { translateTextStream } from '@intlui/client';
 
 const result = await translateTextStream({
-  apiBaseUrl, token, projectId,
+  apiBaseUrl,
+  token,
+  projectId,
   signal: abortController.signal,
   request: {
-    version: '0.1', requestId: crypto.randomUUID(), intent: 'Present facts',
-    input: { mode: 'translate-stream', text: '' }, capabilities
+    version: '0.1',
+    requestId: crypto.randomUUID(),
+    intent: 'Present facts',
+    input: { mode: 'translate-stream', text: '' },
+    capabilities,
   },
-  source: ({signal}) => externalTextSource({signal}),
-  onState: renderAnswer
+  source: ({ signal }) => externalTextSource({ signal }),
+  onState: renderAnswer,
 });
 ```
 
@@ -238,21 +246,35 @@ adapts push callbacks to a single-consumer async iterable. Use it inside the
 `source` factory so a replay does not open an unnecessary upstream connection:
 
 ```js
-import {createTextSource, translateTextStream} from '@intlui/client';
+import { createTextSource, translateTextStream } from '@intlui/client';
 
 await translateTextStream({
   ...turnOptions,
-  source: async function* ({signal}) {
+  source: async function* ({ signal }) {
     signal.throwIfAborted();
-    const text = createTextSource({signal});
+    const text = createTextSource({ signal });
     // subscribeToText is your provider-specific adapter, returning cleanup.
     const unsubscribe = subscribeToText({
       signal,
-      onDelta(delta) {try {text.push(delta);} catch (error) {text.fail(error);}},
-      onComplete() {text.end();},
-      onError(error) {text.fail(error);},
+      onDelta(delta) {
+        try {
+          text.push(delta);
+        } catch (error) {
+          text.fail(error);
+        }
+      },
+      onComplete() {
+        text.end();
+      },
+      onError(error) {
+        text.fail(error);
+      },
     });
-    try {yield* text;} finally {unsubscribe();}
+    try {
+      yield* text;
+    } finally {
+      unsubscribe();
+    }
   },
 });
 ```
@@ -272,6 +294,7 @@ timing or audio/UI synchronization.
 
 Temporary replay retention
 --------------------------
+
 The local API can reclaim completed conversations under memory pressure. A retry
 with the same request ID then throws `IntluiHttpError` with status 410 and code
 `replay_expired`; it does not run the provider again. Do not automatically replace

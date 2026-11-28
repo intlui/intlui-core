@@ -1,11 +1,32 @@
 # Contributing
 
-Use Node.js 22+ and npm. Clone this repository and run `npm ci`. No sibling
+Use Node.js 22.13+ (or Node.js 24+) and npm for development; ESLint requires
+this newer Node.js baseline. The published libraries retain their own engine ranges. Clone this repository and run `npm ci`. No sibling
 repository, private specification or provider key is needed for ordinary work.
 See VERSIONING.md before changing any version. Use synthetic fixtures and keep
 private data and credentials out of code, screenshots, issues and commits.
 
 Before proposing a change:
+
+Read [the guided code walkthrough](ARCHITECTURE.md#follow-one-chat-request) for
+the request lifecycle and a suggested order for reading the implementation.
+
+Prettier controls layout; ESLint checks JavaScript and JSX for likely errors.
+TypeScript declarations and TSX consumer fixtures remain checked by the consumer
+type-check workflow, not ESLint. The initial lint configuration does not include
+React Hooks rules or unused-variable checks in JSX. Comments and documentation
+are written in English; explain invariants and decisions rather than restating
+each line of code.
+
+```sh
+npm run format
+npm run format:check
+npm run lint
+```
+
+`format` rewrites supported source and documentation files. `format:check` and
+`lint` only report problems; `lint:fix` applies the fixes ESLint can automate.
+Generated output, dependencies and the npm lockfile are excluded from formatting.
 
 ```sh
 npm run check

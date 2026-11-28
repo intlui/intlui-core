@@ -4,16 +4,16 @@ The suite is **not complete across the whole project**. Passing tests establish
 the behaviors exercised, not the absence of all defects or 100% coverage.
 Ordinary tests use synthetic providers and make no paid calls.
 
-| Area | Exercised cases | Remaining limits |
-| --- | --- | --- |
-| Protocol | Ordering, duplicates, foreign scopes, revisions, terminal events, resets, JSON limits, reserved keys, profile mismatch, unknown versions, sparse arrays, exact size boundaries | No exhaustive fuzzing or formal proof |
-| Client | Split UTF-8/SSE, cancellation, stalled readers, error sanitization, no automatic retry, bounded queues, transcript/Realtime event filtering and disposal | Simulated upstream transports; no live OpenAI verification |
-| Server | Authentication, origins, quotas, owner-scoped history, duplicate admission, disconnect, memory-store limits, invalid translations, profile authorization and schema validation | No distributed-store or sustained production load test |
-| React/runtime | Compilation, static rendering, callback identity, stale callbacks, worker validation and cleanup; Chrome chat hydration, controls, streaming state, history and reset | Single Chrome environment; no exhaustive iframe or GPU validation |
-| Advanced components | Static tag rendering and compilation; Chrome form state across data updates, timer, local data and map rendering | Physical drag, media playback, browser resource cleanup and WebGL need more integration tests |
-| Custom profiles | Different grammar, unknown versions, data rejection, one state owner, shared primitives, source/profile immutability | Private application integrations are outside this repository |
-| Packaging | Four archives installed outside the workspace, licenses, public exports, synthetic chat, custom profile, Vite build; fresh registry dependency installation in the Next consumer | Archive integration and separate fresh npm installation verified; no deployment test |
-| Next.js / TypeScript | Next route runs with Request/Response; full Next production build; strict TypeScript consumer checks public exports, JSX and invalid inputs | Synthetic production-server browser exercise passed; exhaustive declaration coverage remains unverified |
+| Area                 | Exercised cases                                                                                                                                                                  | Remaining limits                                                                                        |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Protocol             | Ordering, duplicates, foreign scopes, revisions, terminal events, resets, JSON limits, reserved keys, profile mismatch, unknown versions, sparse arrays, exact size boundaries   | No exhaustive fuzzing or formal proof                                                                   |
+| Client               | Split UTF-8/SSE, cancellation, stalled readers, error sanitization, no automatic retry, bounded queues, transcript/Realtime event filtering and disposal                         | Simulated upstream transports; no live OpenAI verification                                              |
+| Server               | Authentication, origins, quotas, owner-scoped history, duplicate admission, disconnect, memory-store limits, invalid translations, profile authorization and schema validation   | No distributed-store or sustained production load test                                                  |
+| React/runtime        | Compilation, static rendering, callback identity, stale callbacks, worker validation and cleanup; Chrome chat hydration, controls, streaming state, history and reset            | Single Chrome environment; no exhaustive iframe or GPU validation                                       |
+| Advanced components  | Static tag rendering and compilation; Chrome form state across data updates, timer, local data and map rendering                                                                 | Physical drag, media playback, browser resource cleanup and WebGL need more integration tests           |
+| Custom profiles      | Different grammar, unknown versions, data rejection, one state owner, shared primitives, source/profile immutability                                                             | Private application integrations are outside this repository                                            |
+| Packaging            | Four archives installed outside the workspace, licenses, public exports, synthetic chat, custom profile, Vite build; fresh registry dependency installation in the Next consumer | Archive integration and separate fresh npm installation verified; no deployment test                    |
+| Next.js / TypeScript | Next route runs with Request/Response; full Next production build; strict TypeScript consumer checks public exports, JSX and invalid inputs                                      | Synthetic production-server browser exercise passed; exhaustive declaration coverage remains unverified |
 
 ## Reproducing checks
 

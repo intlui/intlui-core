@@ -7,4 +7,4 @@ export { blockIdentity } from './identity.js';
 export { createRendererCapabilities } from './capabilities.js';
 export { useIntluiChat } from './useIntluiChat.js';
 export { ImageViewer } from './ImageViewer.jsx';
-export {createRendererProfiles} from './profiles.jsx';
+export { createRendererProfiles } from './profiles.jsx';

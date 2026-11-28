@@ -82,16 +82,16 @@ Every event contains the request's `version` (`0.1` or `0.2`), `projectId`, `con
 Unknown fields/types/versions are rejected. IDs use 1–128 ASCII letters, digits,
 dot, underscore, colon or hyphen and start with a letter or digit.
 
-| Type | Additional fields | Meaning |
-| --- | --- | --- |
-| `text.delta` | `text` | Append original text. |
-| `ui.create` | `block` | Create a new block, starting at revision 1. |
-| `ui.data` | `id`, `revision`, `appData` | Replace full data; increment revision by one. |
-| `ui.remove` | `id` | Remove an existing block; renderer must dispose its state. |
-| `turn.reset` | `text` | Explicit correction; increment turnRevision by one, clear blocks/errors. |
-| `status` | `status` | `receiving` or `translating`; never terminal. |
-| `error` | `code`, `message`, optional `blockId` | Report a failure without automatically ending the turn. |
-| `turn.end` | `status`, optional `reason` | `complete`, `partial`, `cancelled`, `failed`; reason required unless complete. |
+| Type         | Additional fields                     | Meaning                                                                        |
+| ------------ | ------------------------------------- | ------------------------------------------------------------------------------ |
+| `text.delta` | `text`                                | Append original text.                                                          |
+| `ui.create`  | `block`                               | Create a new block, starting at revision 1.                                    |
+| `ui.data`    | `id`, `revision`, `appData`           | Replace full data; increment revision by one.                                  |
+| `ui.remove`  | `id`                                  | Remove an existing block; renderer must dispose its state.                     |
+| `turn.reset` | `text`                                | Explicit correction; increment turnRevision by one, clear blocks/errors.       |
+| `status`     | `status`                              | `receiving` or `translating`; never terminal.                                  |
+| `error`      | `code`, `message`, optional `blockId` | Report a failure without automatically ending the turn.                        |
+| `turn.end`   | `status`, optional `reason`           | `complete`, `partial`, `cancelled`, `failed`; reason required unless complete. |
 
 A block has `id`, `format: 'dil'`, `source`, `appData`, `revision`,
 `requiredComponents`. Source is nonempty and at most 50,000 UTF-16 code units.

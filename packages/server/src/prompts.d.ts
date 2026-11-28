@@ -1,1 +1,1 @@
-export {DIL_INSTRUCTIONS} from './engine.js';
+export { DIL_INSTRUCTIONS } from './engine.js';
