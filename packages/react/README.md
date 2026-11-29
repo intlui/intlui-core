@@ -483,3 +483,17 @@ mixed errors retain the generic partial-response label and their supplied messag
 Cancellation, failure and local disconnection keep their own status. Presentation
 does not modify protocol errors or text, restart translation, or remove blocks.
 The shared renderer applies this behavior to both the website and widget.
+
+## Runtime lifecycle
+
+Data revisions retain component state and callback identity while the component
+remains mounted. Removing a state slot or loading a new artifact invalidates its
+old setters; delayed callbacks cannot modify a replacement slot. Disposal is
+idempotent and ignores subsequent updates and triggers. A runtime can be loaded
+again explicitly, but work queued by its previous artifact is discarded.
+
+Host sessions close on startup, transport or fatal worker failures. Recoverable
+render errors hide stale controls and allow later data to recover. Replies older
+than the displayed view cannot roll it back. Renderer effect cleanup closes ports
+and removes the iframe; the browser lifecycle test verifies worker termination.
+See the repository TESTING.md for measured scope and remaining limitations.

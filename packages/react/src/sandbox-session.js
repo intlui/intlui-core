@@ -10,7 +10,8 @@ export function createSandboxSession({
 }) {
   let closed = false,
     ready = false,
-    sequence = 0;
+    sequence = 0,
+    viewSequence = 0;
   const pending = new Map();
   const bootTimer = setTimeout(
     () => fail('Sandbox unavailable within the startup timeout.'),
@@ -24,6 +25,7 @@ export function createSandboxSession({
     for (const timer of pending.values()) clearTimeout(timer);
     pending.clear();
     port.onmessage = null;
+    port.onmessageerror = null;
     port.close();
     onClose();
   }
@@ -59,11 +61,20 @@ export function createSandboxSession({
       if (ready) return;
       clearTimeout(bootTimer);
       ready = true;
-      post({ type: 'load', ...getInitialLoad() });
+      try {
+        post({ type: 'load', ...getInitialLoad() });
+      } catch (error) {
+        fail(`Preparing sandbox failed: ${error.message}`);
+      }
     }
     if (data.type === 'ack') {
       clearTimeout(pending.get(data.sequence));
       pending.delete(data.sequence);
+    }
+    // Acknowledge every command independently, but never roll back a newer view.
+    if (data.type === 'snapshot' || data.type === 'error') {
+      if (data.sequence < viewSequence) return;
+      viewSequence = data.sequence;
     }
     if (data.type === 'snapshot')
       onView({
@@ -84,5 +95,6 @@ export function createSandboxSession({
       });
     if (data.type === 'fatal') fail(data.message);
   };
+  port.onmessageerror = () => fail('Unable to decode sandbox message.');
   return { post, fail, dispose };
 }

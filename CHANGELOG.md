@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- Ignore runtime work after disposal and invalidate queued renders on artifact reload.
+- Bind state setters to their original slot so removed controls cannot mutate a remount.
+- Ignore stale worker views, close sessions on initial-load failures, and handle
+  message decoding errors with complete timer/listener cleanup.
+- Add six regression tests and a real-browser StrictMode lifecycle scenario covering
+  preserved state, error recovery, timer ownership, worker termination and unmount.
+
 ## 0.3.0-beta.1 - Unreleased
 
 - Support wire protocol 0.2 only. Requests and events using 0.1 are rejected.

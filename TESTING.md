@@ -30,8 +30,8 @@ individual logs. Failed independent checks do not prevent later checks; missing
 prerequisites stop their dependent checks. A nonzero exit means the run did not
 fully pass. The production-server test explicitly uses synthetic responses.
 
-The current package suite contains 121 tests: protocol 20, client 31,
-React 47 and server 23. Counts are a snapshot, not a completeness target.
+The current package suite contains 127 tests: protocol 20, client 31,
+React 53 and server 23. Counts are a snapshot, not a completeness target.
 
 `npm test` runs all four package suites; React builds first. `npm run test:coverage`
 runs those tests with Node V8 coverage and writes per-package reports under the
@@ -160,3 +160,33 @@ of an external chat integration consumed all four candidate archives and passed
 17 integration tests, build/type/pack checks and its six Chrome scenarios. Third-party
 dependencies and npm metadata came from local installations/cache, not a fresh
 registry download. No live model calls were made.
+
+## Unreleased runtime lifecycle changes
+
+Six new regressions were reproduced against the previous implementation before
+fixing it: disposal emitting late errors, queued renders crossing artifact loads,
+retained setters mutating remounted slots, old snapshots/errors replacing newer
+views, initial-load exceptions escaping the handshake, and unhandled messageerror.
+All six pass after the changes.
+
+Run npm run test:browser:lifecycle with the same optional browser driver used by
+other browser scripts. The full release runner includes this stage. Its fixture
+uses React StrictMode and three mount/update/error/recovery/unmount cycles. It
+checks local state and DOM identity across data updates, new state after remount,
+one active timer with the latest callback, pause/resume, and no timer ticks or
+render acknowledgements after unmount. Browser target inspection verifies one
+live worker when mounted and zero after cleanup. Host instrumentation checks
+iframe removal, handshake listener removal and cancelled animation frames. A
+blocked handshake exercises disposal during startup deterministically.
+
+The lifecycle scenario passed locally in Chrome 135 on Windows with the explicit
+INTLUI_CHROME_NO_SANDBOX=1 test override. No model calls were made. This is bounded
+coverage, not a memory-usage proof or a cross-browser guarantee. Media playback,
+physical dragging and GPU cleanup remain separate gaps. Linux CI has not run
+these new changes yet.
+
+Validation of the lifecycle changes also passed all 127 package tests, source
+and publication checks, lint and formatting, library and four Vite example builds,
+the external archive consumer, and the built-package chat browser scenario. The
+consumer used locally preseeded third-party dependencies. No release or deployment
+was performed; a full Linux release integration run remains outstanding.

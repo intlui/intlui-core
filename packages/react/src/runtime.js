@@ -1,4 +1,4 @@
-// Independent prototype runtime. This function is serialized into an isolated worker.
+// DIL execution and component state. This function is serialized into an isolated worker.
 export function createRuntime(emit) {
   let artifact,
     environment = {},
@@ -7,7 +7,8 @@ export function createRuntime(emit) {
     slot = 0,
     serial = 0;
   let scheduled = false,
-    disposed = false;
+    disposed = false,
+    generation = 0;
   const states = new Map();
   const callbacks = new Map();
   let callbackPaths = new Map(),
@@ -19,7 +20,10 @@ export function createRuntime(emit) {
   const schedule = () => {
     if (scheduled || disposed) return;
     scheduled = true;
+    const owner = generation;
     queueMicrotask(() => {
+      // A reset may reuse this runtime before an older microtask executes.
+      if (disposed || owner !== generation) return;
       scheduled = false;
       render();
     });
@@ -31,13 +35,17 @@ export function createRuntime(emit) {
     useState(initial, options = {}) {
       const key = `${scope}/state:${options.key ?? slot++}`;
       visited.add(key);
-      if (!states.has(key)) states.set(key, typeof initial === 'function' ? initial() : initial);
+      if (!states.has(key))
+        states.set(key, { value: typeof initial === 'function' ? initial() : initial });
+      const state = states.get(key);
       return [
-        states.get(key),
+        state.value,
         (value) => {
-          const next = typeof value === 'function' ? value(states.get(key)) : value;
-          if (!Object.is(next, states.get(key))) {
-            states.set(key, next);
+          // Identity distinguishes a surviving slot from a removed and remounted one.
+          if (disposed || states.get(key) !== state) return;
+          const next = typeof value === 'function' ? value(state.value) : value;
+          if (!Object.is(next, state.value)) {
+            state.value = next;
             schedule();
           }
         },
@@ -145,6 +153,8 @@ export function createRuntime(emit) {
     load(payload, env = {}) {
       if (!payload || typeof payload.code !== 'string' || payload.code.length > 500000)
         throw new Error('Invalid compiled artifact');
+      generation++;
+      scheduled = false;
       states.clear();
       callbacks.clear();
       callbackPaths.clear();
@@ -154,14 +164,17 @@ export function createRuntime(emit) {
       render();
     },
     update(env) {
+      if (disposed) return;
       environment = env;
       render();
     },
     updateData(data) {
+      if (disposed) return;
       artifact = { ...artifact, appData: data };
       render();
     },
     trigger(id, args = []) {
+      if (disposed) return;
       const callback = callbacks.get(id);
       if (!callback) {
         error(new Error('Expired callback'));
@@ -178,9 +191,17 @@ export function createRuntime(emit) {
     },
     dispose() {
       disposed = true;
+      generation++;
+      scheduled = false;
       states.clear();
       callbacks.clear();
       callbackPaths.clear();
+      nextCallbacks?.clear();
+      nextCallbackPaths?.clear();
+      visited.clear();
+      diagnostics.clear();
+      entry = null;
+      environment = {};
       artifact = null;
     },
   };

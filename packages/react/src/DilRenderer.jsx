@@ -54,7 +54,7 @@ export function DilRenderer({
     setView({ tree: null, error: null, diagnostics: [], loading: true });
     // Each effect owns its document, including React StrictMode setup/cleanup.
     const iframe = document.createElement('iframe');
-    iframe.title = 'Runtime isolato';
+    iframe.title = 'Isolated runtime';
     iframe.setAttribute('sandbox', 'allow-scripts');
     iframe.hidden = true;
     const sessionId = crypto.randomUUID();

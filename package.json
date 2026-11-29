@@ -38,7 +38,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "eslint . --max-warnings 0",
-    "lint:fix": "eslint . --fix --max-warnings 0"
+    "lint:fix": "eslint . --fix --max-warnings 0",
+    "test:browser:lifecycle": "node scripts/test-lifecycle-browser.mjs"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

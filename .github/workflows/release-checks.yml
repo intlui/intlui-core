@@ -7,6 +7,7 @@ on:
       - '.github/workflows/release-checks.yml'
       - 'scripts/verify-release.mjs'
       - 'scripts/test-release-browser.mjs'
+      - 'scripts/test-lifecycle-browser.mjs'
       - 'examples/profiles/**'
       - 'examples/next-chat/**'
       - 'packages/**'
