@@ -147,3 +147,61 @@ test('structured clone or closed-port send failures become terminal UI errors ra
   t.mock.timers.tick(150);
   assert.equal(h.views.length, 1);
 });
+
+test('late snapshots and recoverable errors cannot replace a newer view', (t) => {
+  const h = harness(t);
+  h.receive({ type: 'ready' });
+  const id = h.session.post({ type: 'data', appData: { revision: 2 } });
+  h.receive({ type: 'snapshot', sequence: id, tree: { type: 'text', children: ['Current'] } });
+  const count = h.views.length;
+  h.receive({ type: 'snapshot', sequence: 1, tree: { type: 'text', children: ['Old'] } });
+  h.receive({ type: 'error', sequence: 1, message: 'Old failure' });
+  assert.equal(h.views.length, count);
+  h.receive({ type: 'ack', sequence: 1 });
+  h.receive({ type: 'ack', sequence: id });
+  t.mock.timers.tick(150);
+  assert.deepEqual(h.counts(), [0, 0]);
+});
+
+test('initial-load failures release the session instead of escaping the handshake', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const views = [];
+  let closes = 0;
+  const port = {
+    postMessage() {
+      assert.fail('No command should be sent');
+    },
+    close() {
+      closes++;
+    },
+  };
+  const session = createSandboxSession({
+    port,
+    startupTimeoutMs: 100,
+    getInitialLoad() {
+      throw Error('Unavailable artifact');
+    },
+    onView: (view) => views.push(view),
+    onClose() {
+      closes++;
+    },
+  });
+  t.after(() => session.dispose());
+  assert.doesNotThrow(() => port.onmessage({ data: { type: 'ready' } }));
+  assert.match(views.at(-1).error, /Unavailable artifact/);
+  assert.equal(closes, 2);
+  t.mock.timers.tick(200);
+  assert.equal(views.length, 1);
+});
+
+test('message deserialization failures close the transport and remove both listeners', (t) => {
+  const h = harness(t);
+  assert.equal(typeof h.port.onmessageerror, 'function');
+  h.port.onmessageerror();
+  assert.equal(h.port.onmessage, null);
+  assert.equal(h.port.onmessageerror, null);
+  assert.match(h.views.at(-1).error, /decode/i);
+  t.mock.timers.tick(150);
+  assert.deepEqual(h.counts(), [1, 1]);
+  assert.equal(h.views.length, 1);
+});

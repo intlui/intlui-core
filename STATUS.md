@@ -1,5 +1,20 @@
 # Core status
 
+## Unreleased runtime lifecycle work
+
+The current development changes harden disposal, artifact replacement, state-slot
+ownership and worker response ordering. Six deterministic regressions are covered,
+and a new real Chrome StrictMode test checks repeated mounts, state preservation,
+error recovery, timer cleanup, worker termination, listeners and animation frames.
+The browser test passed locally with the explicit isolated-test sandbox override;
+All 127 package tests, source/publication checks, lint/format checks, library and
+four Vite example builds, and the external archive audit passed. The built-package
+chat browser test also passed. Linux CI and broader browser coverage remain
+unverified. See TESTING.md.
+
+The release notes and verification records below describe the preceding protocol
+migration, not publication or CI verification of these lifecycle changes.
+
 The core implements standalone React chat, a server module, the UI profile and
 shared primitives used by a separate SSR runtime. Custom server and React profile
 adapters are supported. This checkout prepares unpublished candidate 0.3.0-beta.1 with wire protocol 0.2 only.

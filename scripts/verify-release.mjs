@@ -80,11 +80,19 @@ try {
     await command('browser-advanced', npmRun('test:browser:advanced'), root, {
       INTLUI_BROWSER_DRIVER: pathToFileURL(require.resolve('puppeteer-core')).href,
     });
+    await command('browser-lifecycle', npmRun('test:browser:lifecycle'), root, {
+      INTLUI_BROWSER_DRIVER: pathToFileURL(require.resolve('puppeteer-core')).href,
+    });
     await command('browser-profiles', ['scripts/test-release-browser.mjs', 'profiles'], root, {
       INTLUI_BROWSER_DRIVER: pathToFileURL(require.resolve('puppeteer-core')).href,
     });
   } else {
-    for (const name of ['browser-chat', 'browser-advanced', 'browser-profiles'])
+    for (const name of [
+      'browser-chat',
+      'browser-advanced',
+      'browser-lifecycle',
+      'browser-profiles',
+    ])
       results.push({ name, status: 'skipped', reason: 'Browser driver installation failed' });
   }
 
